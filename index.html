@@ -159,7 +159,6 @@
     cursor: pointer;
   }
 
-  /* Ikon listrik saat cas (kanan) */
   .charge-ico {
     display: inline-flex;
     align-items: center;
@@ -169,7 +168,6 @@
     line-height: 1;
   }
 
-  /* MOBILE CONTAINER */
   .container {
     width: 100%;
     padding: 0 16px;
@@ -190,11 +188,14 @@
     margin-bottom: 14px;
     overflow: hidden;
   }
+  /* ✅ MODIFIKASI: gradient fallback saat video gagal load di GitHub Pages */
   .hero-cut {
     position: relative;
     width: 100%;
     height: 232px;
-    background: #020610;
+    background:
+      radial-gradient(circle at 30% 30%, #0b1f42 0%, #020610 60%),
+      linear-gradient(135deg, #020610, #0b1f42);
     clip-path: polygon(90px 0, 100% 0, 100% 100%, 0 100%);
     overflow: hidden;
   }
@@ -335,7 +336,6 @@
     background: var(--surface-soft); border: 1px solid var(--border);
   }
 
-  /* ===== UPGRADED DASHBOARD BENTO ===== */
   .tel-strip {
     display: grid; grid-template-columns: repeat(4, 1fr);
     gap: 6px; margin-bottom: 12px;
@@ -377,7 +377,6 @@
   .trio-item strong { display: block; font-size: 1.12rem; font-weight: 800; font-variant-numeric: tabular-nums; }
   .trio-item span { font-size: 0.68rem; color: var(--muted); }
 
-  /* Chart upgraded */
   .chart-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .chip-group { display: flex; gap: 4px; background: var(--surface-soft); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
   .chip-btn {
@@ -400,7 +399,6 @@
     padding-top: 6px; margin-top: 4px; border-top: 1px solid var(--border);
   }
 
-  /* Top layanan upgraded */
   .rank-item { padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
   .rank-item:last-child { border-bottom: none; }
   .rank-line { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700; }
@@ -413,7 +411,6 @@
   .rank-track { height: 7px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
   .rank-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--indigo)); border-radius: 99px; transition: width 0.3s ease; }
 
-  /* Console upgraded */
   .term-box {
     background: var(--term-bg); color: #e2e8f0;
     border-radius: 12px; border: 1px solid rgba(56,189,248,0.28);
@@ -443,7 +440,6 @@
   }
   .quick-order-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
 
-  /* Profile & Cluster upgraded */
   .pill-tag {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 10px; border-radius: 999px;
@@ -521,7 +517,6 @@
   .srv-cap { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
   .maint { background: var(--amber-soft); border: 1px solid rgba(217, 119, 6, 0.35); border-radius: 10px; padding: 10px; font-size: 0.82rem; margin-top: 8px; }
 
-  /* Step & Paket */
   .step { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
   .step-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border); display: grid; place-items: center; flex-shrink: 0; }
   .step h4 { font-size: 0.94rem; font-weight: 800; margin-bottom: 3px; }
@@ -553,7 +548,6 @@
   .ok { color: var(--green); font-weight: 800; }
   .no { color: var(--muted); }
 
-  /* FAQ */
   .faq-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
   .faq-btn {
     width: 100%; min-height: 54px; padding: 12px 14px;
@@ -566,7 +560,6 @@
   .faq-body { display: none; padding: 0 14px 14px 32px; font-size: 0.84rem; color: var(--muted); }
   .faq-card.open .faq-body { display: block; }
 
-  /* Footer */
   footer { border-top: 1px solid var(--border); margin-top: 22px; padding: 22px 0 98px; }
   .f-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; }
   .f-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 12px; }
@@ -580,7 +573,6 @@
   .f-top-wrap { text-align: center; }
   .f-top { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); color: var(--text); font-size: 0.84rem; font-weight: 800; text-decoration: none; }
 
-  /* FLOATING (mobile) */
   .float-chat {
     position: fixed; left: 12px; bottom: 70px;
     width: 46px; height: 46px; border-radius: 50%;
@@ -605,7 +597,6 @@
     z-index: 80; text-decoration: none; box-shadow: var(--shadow);
   }
 
-  /* DRAWER */
   .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 110; }
   .backdrop.open { display: block; }
   .drawer {
@@ -623,7 +614,6 @@
   .drawer-a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid transparent; color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
   .drawer-a.active { background: var(--surface-soft); color: var(--text); border-color: var(--border); }
 
-  /* MODAL */
   .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.68); z-index: 150; align-items: center; justify-content: center; padding: 16px; }
   .modal-backdrop.open { display: flex; }
   .modal-box { width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; color: var(--text); max-height: 90vh; overflow-y: auto; }
@@ -642,7 +632,6 @@
   .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.45s ease, transform 0.45s ease; }
   .reveal.in { opacity: 1; transform: translateY(0); }
 
-  /* ===== DESKTOP BREAKPOINT ===== */
   @media (min-width: 768px) {
     body::before { background-size: 34px 34px; }
     .top-wrap { top: 14px; padding: 0 24px; }
@@ -764,12 +753,13 @@
 </style>
 </head>
 <body>
-<audio id="live-audio" src="inti-audio-AZA.mp3" loop playsinline preload="auto"></audio>
+
+<!-- ✅ MODIFIKASI: audio tanpa src (JS yang atur), biar aman lintas repo -->
+<audio id="live-audio" loop playsinline preload="auto"></audio>
 <div id="scroll-progress"></div>
 <canvas id="bg-canvas"></canvas>
 
 <div class="app">
-  <!-- TOP BAR -->
   <div class="top-wrap">
     <div class="pill">
       <div class="desktop-brand">
@@ -807,7 +797,6 @@
     </div>
   </div>
 
-  <!-- DRAWER -->
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-top">
@@ -883,7 +872,6 @@
     </div>
   </aside>
 
-  <!-- ===== HERO ===== -->
   <div id="hero" class="container">
     <div class="hero-grid">
       <div class="hero-text-col">
@@ -955,7 +943,9 @@
       <div class="hero-visual-col">
         <div class="hero-cut-wrap">
           <div class="hero-cut">
-            <video id="hero-video" src="Alvin%20zidna.mp4" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+            <!-- ✅ MODIFIKASI: src dihapus, poster gradient, JS yang atur src -->
+            <video id="hero-video" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture
+                   poster="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23020610'/><stop offset='1' stop-color='%230b1f42'/></linearGradient></defs><rect width='800' height='450' fill='url(%23g)'/></svg>"></video>
           </div>
         </div>
       </div>
@@ -963,7 +953,6 @@
   </div>
 
   <div class="container">
-    <!-- ===== UPGRADED STATISTIK DASHBOARD ===== -->
     <section id="statistik" class="reveal">
       <div class="sec-head">
         <div class="sec-ico">
@@ -973,7 +962,6 @@
       </div>
       <p class="sec-desc">Dashboard real-time kinerja layanan Alvskyy OG dari perangkat Anda.</p>
 
-      <!-- Telemetry strip nyata -->
       <div class="tel-strip">
         <div class="tel-box"><strong id="telFps">60</strong><span>FPS Nyata</span></div>
         <div class="tel-box"><strong id="telMem">0%</strong><span>Memori JS</span></div>
@@ -982,7 +970,6 @@
       </div>
 
       <div class="bento-grid">
-        <!-- Bento 1: Ring Stat + Trio -->
         <div class="card">
           <div class="card-head-row">
             <span>&gt; alvskyy / total</span>
@@ -1028,7 +1015,6 @@
           </div>
         </div>
 
-        <!-- Bento 2: Chart Advanced -->
         <div class="card">
           <div class="card-head-row">
             <span>&gt; alvskyy / trafik-pesanan</span>
@@ -1079,7 +1065,6 @@
           </div>
         </div>
 
-        <!-- Bento 3: Top Layanan -->
         <div class="card">
           <div class="card-head-row">
             <span>&gt; alvskyy / top-layanan</span>
@@ -1126,7 +1111,6 @@
           </div>
         </div>
 
-        <!-- Bento 4: Console Interaktif -->
         <div class="card">
           <div class="card-head-row">
             <span>&gt; alvskyy / console</span>
@@ -1166,7 +1150,6 @@
       </div>
     </section>
 
-    <!-- ===== STUDIO ONLINE & CLUSTER UPGRADED ===== -->
     <section id="layanan" class="reveal">
       <div class="sec-head">
         <div class="sec-ico">
@@ -1235,7 +1218,6 @@
       </div>
     </section>
 
-    <!-- CLUSTER SERVER -->
     <section id="cluster" class="reveal">
       <div class="sec-head">
         <div class="sec-ico">
@@ -1281,7 +1263,6 @@
       </div>
     </section>
 
-    <!-- JASA UTAMA -->
     <section id="jasa" class="reveal">
       <div class="sec-head">
         <div class="sec-ico">
@@ -1310,7 +1291,6 @@
       </div>
     </section>
 
-    <!-- PRODUK DIGITAL -->
     <section id="produk" class="reveal">
       <div class="sec-head">
         <div class="sec-ico">
@@ -1333,7 +1313,6 @@
       </div>
     </section>
 
-    <!-- CARA KERJA -->
     <section id="cara" class="reveal">
       <div class="sec-head">
         <div class="sec-ico">
@@ -1373,7 +1352,6 @@
       </div>
     </section>
 
-    <!-- PAKET -->
     <section id="paket" class="reveal">
       <div class="sec-head">
         <div class="sec-ico">
@@ -1429,7 +1407,6 @@
       </div>
     </section>
 
-    <!-- FAQ -->
     <section id="faq" class="reveal">
       <div class="sec-head">
         <div class="sec-ico">
@@ -1459,7 +1436,6 @@
     </section>
   </div>
 
-  <!-- FOOTER -->
   <footer>
     <div class="container">
       <h3 class="f-title">Alvskyy Archive</h3>
@@ -1507,7 +1483,6 @@
   </footer>
 </div>
 
-<!-- FLOATING MOBILE -->
 <a class="float-chat" href="https://wa.me/62895623047660" target="_blank" rel="noopener" aria-label="Chat WhatsApp">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
   <span class="badge" id="chatBadge">1</span>
@@ -1522,7 +1497,6 @@
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
 </a>
 
-<!-- MODAL QRIS -->
 <div class="modal-backdrop" id="pkgModal">
   <div class="modal-box">
     <div class="modal-head">
@@ -1575,8 +1549,8 @@
   const liveAudio = document.getElementById('live-audio');
 
   /* ============================================================
-     VIDEO LIVE — Alvin zidna.mp4 (HD/4K), muted, loop, smooth
-     Prioritas file asli → fallback restoration
+     VIDEO LIVE — Alvin zidna.mp4
+     ✅ MODIFIKASI: array fallback diperluas (case-sensitive Linux/GitHub Pages)
      ============================================================ */
   if (heroVideo) {
     heroVideo.muted = true;
@@ -1596,20 +1570,35 @@
       } catch (e) {}
     };
 
+    /* ✅ Varian nama file — GitHub Pages case-sensitive */
     const videoCandidates = [
       'Alvin%20zidna.mp4',
       'Alvin zidna.mp4',
+      'alvin%20zidna.mp4',
+      'alvin zidna.mp4',
+      'Alvin%20Zidna.mp4',
+      'Alvin Zidna.mp4',
+      'ALVIN%20ZIDNA.MP4',
+      'alvin-zidna.mp4',
+      'alvin_zidna.mp4',
+      'Alvin-zidna.mp4',
+      'Alvin_Zidna.mp4',
       '_restoration_Alvin%20zidna.mp4',
       '_restoration_Alvin_zidna.mp4',
       'quality_restoration.mp4',
       'video_tanpa_audio.mp4',
-      'video_tanpa_audio%20(1).mp4'
+      'video_tanpa_audio%20(1).mp4',
+      'assets/Alvin%20zidna.mp4',
+      'assets/alvin%20zidna.mp4',
+      'media/Alvin%20zidna.mp4',
+      'video/Alvin%20zidna.mp4'
     ];
     let vidIdx = 0;
 
     const tryVideoSrc = () => {
       if (vidIdx >= videoCandidates.length) {
-        console.warn('[VIDEO] Semua kandidat gagal dimuat.');
+        console.warn('[VIDEO] Semua kandidat gagal dimuat. Fallback visual aktif.');
+        heroVideo.style.display = 'none';
         return;
       }
       const src = videoCandidates[vidIdx];
@@ -1646,18 +1635,21 @@
       window.addEventListener(evt, playVid, { passive: true });
     });
 
-    /* Langsung coba src yang sudah ada di HTML; fallback jika gagal */
-    if (heroVideo.getAttribute('src')) {
-      playVid();
-    } else {
-      tryVideoSrc();
-    }
+    /* Langsung coba dari daftar fallback (src di HTML sudah dihapus) */
+    tryVideoSrc();
+
+    /* ✅ Fallback terakhir: kalau 6 detik belum load, sembunyikan video */
+    setTimeout(() => {
+      if (heroVideo && (heroVideo.readyState === 0 || heroVideo.networkState === 3)) {
+        console.warn('[VIDEO] Timeout. Sembunyikan video, pakai gradient background.');
+        heroVideo.style.display = 'none';
+      }
+    }, 6000);
   }
 
   /* ============================================================
      AUDIO LIVE — inti-audio-AZA.mp3
-     Loop terus, unmuted, unlock otomatis pada gesture pertama
-     tanpa tombol ON/OFF, tidak bentrok dengan video (video muted)
+     ✅ MODIFIKASI: array fallback diperluas + src di HTML dihapus
      ============================================================ */
   if (liveAudio) {
     liveAudio.loop = true;
@@ -1667,16 +1659,41 @@
     liveAudio.setAttribute('playsinline', '');
     liveAudio.setAttribute('webkit-playsinline', '');
 
+    /* ✅ Varian nama file audio */
     const audioCandidates = [
       'inti-audio-AZA.mp3',
       'inti audio-AZA.mp3',
-      'inti audio-AZA_restoration.mp3'
+      'inti_audio_AZA.mp3',
+      'inti-audio-aza.mp3',
+      'inti audio-aza.mp3',
+      'Inti-Audio-AZA.mp3',
+      'Inti audio-AZA.mp3',
+      'INTI-AUDIO-AZA.MP3',
+      'inti-audio-AZA_restoration.mp3',
+      'inti%20audio-AZA.mp3',
+      'inti%20audio-AZA%20(1).mp3',
+      'assets/inti-audio-AZA.mp3',
+      'audio/inti-audio-AZA.mp3',
+      'media/inti-audio-AZA.mp3'
     ];
     let audIdx = 0;
     let audioUnlocked = false;
+    let audioLoaded = false;
+
+    /* Set src pertama (tanpa menunggu user gesture untuk load) */
+    const initAudioSrc = () => {
+      if (audIdx >= audioCandidates.length) {
+        console.warn('[AUDIO] Semua kandidat gagal. Musik latar nonaktif.');
+        return;
+      }
+      const src = audioCandidates[audIdx];
+      console.log('[AUDIO] Load:', src);
+      liveAudio.src = src;
+      try { liveAudio.load(); } catch (e) {}
+    };
 
     const tryPlayAudio = (label = '') => {
-      if (!liveAudio) return;
+      if (!liveAudio || !liveAudio.src) return;
       liveAudio.muted = false;
 
       if (liveAudio.readyState < 2) {
@@ -1689,6 +1706,7 @@
         p.then(() => {
           if (!audioUnlocked) {
             audioUnlocked = true;
+            audioLoaded = true;
             console.log('[AUDIO] ✓ BERHASIL diputar | src:', liveAudio.src, '| dur:', liveAudio.duration);
           }
         }).catch(err => {
@@ -1701,25 +1719,25 @@
       console.error('[AUDIO] ❌ GAGAL MUAT:', liveAudio.currentSrc || liveAudio.src);
       audIdx++;
       if (audIdx < audioCandidates.length) {
-        const nextSrc = audioCandidates[audIdx];
-        console.log('[AUDIO] Mencoba kandidat berikutnya:', nextSrc);
-        liveAudio.src = nextSrc;
-        try { liveAudio.load(); } catch (e) {}
-        tryPlayAudio('fallback-' + nextSrc);
+        initAudioSrc();
+        setTimeout(() => tryPlayAudio('fallback-' + audIdx), 100);
+      } else {
+        console.warn('[AUDIO] Semua kandidat audio sudah dicoba. Nonaktif.');
       }
     });
 
-    /* Coba langsung saat init */
-    tryPlayAudio('init');
+    /* Load src pertama kali */
+    initAudioSrc();
 
     /* Retry saat audio siap */
     ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'durationchange'].forEach(ev => {
       liveAudio.addEventListener(ev, () => {
+        audioLoaded = true;
         tryPlayAudio('evt-' + ev);
       });
     });
 
-    /* Unlock via gesture user — capture phase agar sinkron dengan kebijakan autoplay */
+    /* Unlock via gesture user */
     const unlockEvents = ['click','touchstart','pointerdown','pointerup',
                           'mousedown','mouseup','keydown','touchend',
                           'wheel','scroll','focus','input','keypress'];
@@ -1727,14 +1745,12 @@
       document.addEventListener(evt, () => tryPlayAudio('gesture-' + evt), { passive: true, capture: true });
     });
 
-    /* Jaga agar audio tidak berhenti sendiri saat tab aktif */
     liveAudio.addEventListener('pause', () => {
       if (audioUnlocked && !document.hidden) {
         setTimeout(() => tryPlayAudio('resume-pause'), 180);
       }
     });
 
-    /* Retry loop tiap 800ms selama 60 detik */
     const retryTimer = setInterval(() => {
       if (audioUnlocked && !liveAudio.paused) {
         clearInterval(retryTimer);
@@ -1744,16 +1760,15 @@
     }, 800);
     setTimeout(() => clearInterval(retryTimer), 60000);
 
-    /* Retry saat tab kembali aktif */
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) tryPlayAudio('vis');
     });
 
-    /* Force load kalau readyState masih 0 setelah 2 detik */
     setTimeout(() => {
       if (liveAudio.readyState === 0) {
-        console.log('[AUDIO] readyState 0 setelah 2s, paksa load()');
-        try { liveAudio.load(); } catch (e) {}
+        console.log('[AUDIO] readyState 0 setelah 2s, coba kandidat berikutnya');
+        audIdx++;
+        if (audIdx < audioCandidates.length) initAudioSrc();
       }
     }, 2000);
   }
@@ -1801,7 +1816,6 @@
     }
   }
 
-  /* TOAST */
   const toastWrap = document.getElementById('toastWrap');
   function toast(msg) {
     const el = document.createElement('div');
@@ -1812,7 +1826,6 @@
   }
   function haptic(ms = 10) { if (navigator.vibrate) navigator.vibrate(ms); }
 
-  /* THEME */
   const themeBtn = document.getElementById('themeBtn');
   const themeIco = document.getElementById('themeIco');
   function setTheme(t, notify = false) {
@@ -1827,7 +1840,6 @@
   themeBtn.addEventListener('click', () => { haptic(); setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); });
   document.getElementById('logoBtn').addEventListener('click', () => { haptic(); setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); });
 
-  /* DRAWER */
   const drawer = document.getElementById('drawer');
   const backdrop = document.getElementById('backdrop');
   document.getElementById('menuBtn').addEventListener('click', () => { haptic(); drawer.classList.add('open'); backdrop.classList.add('open'); });
@@ -1836,7 +1848,6 @@
   backdrop.addEventListener('click', closeDrawer);
   drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
 
-  /* SINGLE RAF LOOP: LENIS + CANVAS + PROGRESS + FPS */
   let lenis = null;
   if (window.Lenis) {
     lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
@@ -1861,7 +1872,6 @@
   }
   requestAnimationFrame(mainLoop);
 
-  /* GSAP */
   if (window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
     gsap.to('#heroTitle .word', { y: 0, duration: 0.65, stagger: 0.06, ease: 'power3.out' });
@@ -1876,7 +1886,6 @@
     document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
   }
 
-  /* MOTION */
   if (window.Motion) {
     const { animate, inView } = window.Motion;
     document.querySelectorAll('.card, .wide-row, .step').forEach(el => {
@@ -1884,7 +1893,6 @@
     });
   }
 
-  /* ROUGH NOTATION */
   if (window.RoughNotation) {
     const h1 = document.getElementById('heroTitle');
     const ann = RoughNotation.annotate(h1, {
@@ -1895,7 +1903,6 @@
     setTimeout(() => ann.show(), 350);
   }
 
-  /* LOTTIE */
   if (window.lottie && document.getElementById('lottie-badge')) {
     lottie.loadAnimation({
       container: document.getElementById('lottie-badge'),
@@ -1920,7 +1927,6 @@
     });
   }
 
-  /* CLOCK & TELEMETRY */
   const moonSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const sunSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>';
 
@@ -1944,7 +1950,6 @@
   tickClock();
   setInterval(tickClock, 1000);
 
-  /* BATERAI + IKON LISTRIK ⚡ */
   if (navigator.getBattery) {
     navigator.getBattery().then(b => {
       const batChargeIco = document.getElementById('batChargeIco');
@@ -1952,9 +1957,7 @@
         const pct = Math.round(b.level * 100) + '%';
         document.getElementById('batTxt').textContent = pct;
         document.getElementById('telBat').textContent = pct;
-        if (batChargeIco) {
-          batChargeIco.style.display = b.charging ? 'inline-flex' : 'none';
-        }
+        if (batChargeIco) batChargeIco.style.display = b.charging ? 'inline-flex' : 'none';
       };
       upd();
       b.addEventListener('levelchange', upd);
@@ -1983,7 +1986,6 @@
   updMemory();
   setInterval(updMemory, 4000);
 
-  /* STATE NYATA */
   function loadState() {
     try {
       const raw = JSON.parse(localStorage.getItem('alvskyy_orders_v8') || '{}');
@@ -2098,7 +2100,6 @@
     });
   });
 
-  /* CONSOLE */
   const termOut = document.getElementById('termOut');
   function termLog(cmd, msg, cls = 'ok') {
     const row = document.createElement('div');
@@ -2106,6 +2107,7 @@
     termOut.appendChild(row);
     termOut.scrollTop = termOut.scrollHeight;
   }
+
   function runCmd(raw) {
     const cmd = raw.trim().toLowerCase();
     if (!cmd) return;
@@ -2114,67 +2116,51 @@
       termLog('system', 'Perintah: order web | order roblox | order produk | status | theme dark | theme light | reset', 'warn');
     } else if (cmd === 'order web' || cmd === 'order website') {
       addOrder('website', true);
-      termLog('system', 'Pesanan Jasa Website dicatat.', 'ok');
+      termLog('system', 'Pesanan website dicatat (+1)', 'ok');
     } else if (cmd === 'order roblox') {
       addOrder('roblox', true);
-      termLog('system', 'Pesanan Jasa Map Roblox dicatat.', 'ok');
+      termLog('system', 'Pesanan roblox dicatat (+1)', 'ok');
     } else if (cmd === 'order produk') {
       addOrder('produk', true);
-      termLog('system', 'Pesanan Produk Digital dicatat.', 'ok');
+      termLog('system', 'Pesanan produk dicatat (+1)', 'ok');
     } else if (cmd === 'status') {
       const st = loadState();
       const total = st.website + st.roblox + st.produk;
-      termLog('system', `Total pesanan: ${total} (Web:${st.website}, Roblox:${st.roblox}, Produk:${st.produk})`, 'ok');
+      termLog('system', `Total: ${total} (web:${st.website} roblox:${st.roblox} produk:${st.produk})`, 'ok');
     } else if (cmd === 'theme dark') {
       setTheme('dark', true);
-      termLog('system', 'Tema diubah ke gelap.', 'ok');
+      termLog('system', 'Tema diubah ke gelap', 'ok');
     } else if (cmd === 'theme light') {
       setTheme('light', true);
-      termLog('system', 'Tema diubah ke terang.', 'ok');
+      termLog('system', 'Tema diubah ke terang', 'ok');
     } else if (cmd === 'reset') {
       localStorage.removeItem('alvskyy_orders_v8');
       renderAll();
-      termLog('system', 'Data pesanan direset ke 0.', 'warn');
+      termLog('system', 'State direset ke 0', 'warn');
     } else {
-      termLog('system', 'Perintah tidak dikenal. Ketik help.', 'warn');
+      termLog('system', `Perintah tidak dikenal: ${cmd}`, 'warn');
     }
   }
-  const termForm = document.getElementById('termForm');
-  if (termForm) {
-    termForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('termInput');
-      if (input && input.value.trim()) {
-        runCmd(input.value);
-        input.value = '';
-      }
-    });
-  }
+
+  document.getElementById('termForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('termInput');
+    runCmd(inp.value);
+    inp.value = '';
+  });
+
   document.querySelectorAll('.term-chip').forEach(chip => {
     chip.addEventListener('click', () => runCmd(chip.dataset.cmd));
   });
 
-  /* FAQ */
+  /* FAQ TOGGLE */
   document.querySelectorAll('.faq-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const card = btn.closest('.faq-card');
-      if (card) card.classList.toggle('open');
+      btn.closest('.faq-card').classList.toggle('open');
     });
   });
 
-  /* SEARCH SERVER */
-  const searchSrv = document.getElementById('searchSrv');
-  if (searchSrv) {
-    searchSrv.addEventListener('input', () => {
-      const q = searchSrv.value.toLowerCase().trim();
-      document.querySelectorAll('.srv-item').forEach(item => {
-        const text = item.textContent.toLowerCase();
-        item.style.display = (!q || text.includes(q)) ? '' : 'none';
-      });
-    });
-  }
-
-  /* MODAL & QRIS */
+  /* MODAL PAKET */
   const pkgModal = document.getElementById('pkgModal');
   const mService = document.getElementById('mService');
   const mTier = document.getElementById('mTier');
@@ -2189,126 +2175,105 @@
   function closeModal() {
     pkgModal.classList.remove('open');
   }
-  const openPkgModal = document.getElementById('openPkgModal');
-  if (openPkgModal) openPkgModal.addEventListener('click', openModal);
-  const openModalBtn1 = document.getElementById('openModalBtn1');
-  if (openModalBtn1) openModalBtn1.addEventListener('click', openModal);
-  const openModalBtn2 = document.getElementById('openModalBtn2');
-  if (openModalBtn2) openModalBtn2.addEventListener('click', () => {
-    if (mTier) mTier.value = 'prioritas';
-    openModal();
-  });
-  const closeModalBtn = document.getElementById('closeModal');
-  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
-  if (pkgModal) pkgModal.addEventListener('click', (e) => {
+
+  document.getElementById('openModalBtn1').addEventListener('click', openModal);
+  document.getElementById('openModalBtn2').addEventListener('click', openModal);
+  document.getElementById('openPkgModal').addEventListener('click', openModal);
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+  pkgModal.addEventListener('click', (e) => {
     if (e.target === pkgModal) closeModal();
   });
 
-  function generateQRIS(seedStr) {
-    if (!qrisSvg) return;
-    qrisSvg.innerHTML = '';
-    let hash = 0;
-    for (let i = 0; i < seedStr.length; i++) hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
-    const size = 21;
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const isFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-        let fill = false;
-        if (isFinder) {
-          const rr = r < 7 ? r : r - (size - 7);
-          const cc = c < 7 ? c : c - (size - 7);
-          fill = (rr === 0 || rr === 6 || cc === 0 || cc === 6 || (rr >= 2 && rr <= 4 && cc >= 2 && cc <= 4));
-        } else {
-          const val = Math.abs(Math.sin(hash + r * 37.3 + c * 91.7));
-          fill = val > 0.52;
-        }
-        if (fill) {
-          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          rect.setAttribute('x', c);
-          rect.setAttribute('y', r);
-          rect.setAttribute('width', 1);
-          rect.setAttribute('height', 1);
-          rect.setAttribute('fill', '#020617');
-          qrisSvg.appendChild(rect);
-        }
-      }
-    }
-  }
-
-  function calcPrice() {
-    const base = mTier.value === 'prioritas' ? 700000 : 100000;
-    const code = (mCoupon.value || '').trim().toUpperCase();
-    let disc = 0;
-    if (code === 'ALVSKYY10') disc = Math.round(base * 0.1);
-    else if (code === 'OG2026') disc = Math.round(base * 0.15);
-    return { base, disc, final: base - disc, code };
-  }
+  /* Harga paket */
+  const TIERS = { standar: 100000, prioritas: 700000 };
+  const SERVICE_LABELS = { website: 'Bikin Website', roblox: 'Map Roblox', produk: 'Produk Digital' };
 
   function updateModalSummary() {
-    if (!mSummary) return;
-    const p = calcPrice();
-    const labelMap = { website: 'Bikin Website', roblox: 'Map Roblox', produk: 'Produk Digital' };
-    const tierLabel = mTier.value === 'prioritas' ? 'Prioritas' : 'Standar';
-    const svcLabel = labelMap[mService.value] || mService.value;
-    const discText = p.disc > 0 ? ` (Diskon Rp ${p.disc.toLocaleString('id-ID')})` : '';
-    mSummary.textContent = `${svcLabel} · ${tierLabel} — Rp ${p.final.toLocaleString('id-ID')}${discText}`;
-    generateQRIS(`${mService.value}-${mTier.value}-${p.final}-${p.code}`);
+    const svc = mService.value;
+    const tier = mTier.value;
+    const coupon = (mCoupon.value || '').trim().toUpperCase();
+    let base = TIERS[tier];
+    let discount = 0;
+    if (coupon === 'ALVSKYY10') discount = 0.1;
+    else if (coupon === 'OG2026') discount = 0.2;
+    const final = Math.round(base * (1 - discount));
+    const discTxt = discount ? ` (diskon ${Math.round(discount * 100)}%)` : '';
+    mSummary.textContent = `${SERVICE_LABELS[svc]} — ${tier === 'prioritas' ? 'Prioritas' : 'Standar'}: Rp ${final.toLocaleString('id-ID')}${discTxt}`;
+    drawQris(svc + '|' + tier + '|' + final);
   }
 
-  if (mService) mService.addEventListener('change', updateModalSummary);
-  if (mTier) mTier.addEventListener('change', updateModalSummary);
-  if (mCoupon) mCoupon.addEventListener('input', updateModalSummary);
-  const couponBtn = document.getElementById('couponBtn');
-  if (couponBtn) {
-    couponBtn.addEventListener('click', () => {
-      if (mCoupon) {
-        mCoupon.value = 'ALVSKYY10';
-        openModal();
-        updateModalSummary();
-        toast('Kupon ALVSKYY10 diterapkan (Diskon 10%)');
+  mService.addEventListener('change', updateModalSummary);
+  mTier.addEventListener('change', updateModalSummary);
+  mCoupon.addEventListener('input', updateModalSummary);
+
+  function drawQris(seed) {
+    if (!qrisSvg) return;
+    const size = 21;
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+    let html = '';
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        hash = (hash * 1103515245 + 12345) & 0x7fffffff;
+        const fill = (hash & 7) < 3 ? '#0f172a' : '#ffffff';
+        /* corner markers */
+        const inTL = x < 7 && y < 7;
+        const inTR = x >= size - 7 && y < 7;
+        const inBL = x < 7 && y >= size - 7;
+        let corner = false;
+        if (inTL) corner = (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4));
+        if (inTR) corner = (x === size - 7 || x === size - 1 || y === 0 || y === 6 || (x >= size - 5 && x <= size - 3 && y >= 2 && y <= 4));
+        if (inBL) corner = (x === 0 || x === 6 || y === size - 7 || y === size - 1 || (x >= 2 && x <= 4 && y >= size - 5 && y <= size - 3));
+        const color = corner ? '#0f172a' : fill;
+        html += `<rect x="${x}" y="${y}" width="1" height="1" fill="${color}"/>`;
       }
-    });
+    }
+    qrisSvg.innerHTML = html;
   }
 
-  const sendWaModal = document.getElementById('sendWaModal');
-  if (sendWaModal) {
-    sendWaModal.addEventListener('click', () => {
-      const p = calcPrice();
-      const labelMap = { website: 'Jasa Bikin Website', roblox: 'Jasa Map Roblox', produk: 'Produk Digital' };
-      const svcLabel = labelMap[mService.value] || mService.value;
-      const tierLabel = mTier.value === 'prioritas' ? 'Prioritas' : 'Standar';
-      const msg = `Halo Alvskyy OG, saya ingin pesan paket:\n- Layanan: ${svcLabel}\n- Paket: ${tierLabel}\n- Total: Rp ${p.final.toLocaleString('id-ID')}${p.disc ? ` (Kupon ${p.code})` : ''}`;
-      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-      closeModal();
-    });
-  }
+  document.getElementById('sendWaModal').addEventListener('click', () => {
+    const svc = mService.value;
+    const tier = mTier.value;
+    const coupon = (mCoupon.value || '').trim().toUpperCase();
+    const msg = `Halo Alvskyy OG, saya ingin pesan paket:\n- Layanan: ${SERVICE_LABELS[svc]}\n- Paket: ${tier}\n- Kupon: ${coupon || '-'}\n${mSummary.textContent}`;
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
 
-  /* COPY CONTACT */
-  const copyContactBtn = document.getElementById('copyContactBtn');
-  if (copyContactBtn) {
-    copyContactBtn.addEventListener('click', () => {
-      const txt = `WA: ${WA_NUMBER} | Email: ${EMAIL_ADDR}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(txt).then(() => toast('Kontak disalin')).catch(() => toast('Gagal menyalin'));
-      } else {
-        toast('Kontak: ' + txt);
-      }
-      haptic();
-    });
-  }
+  document.getElementById('couponBtn').addEventListener('click', () => {
+    mCoupon.value = 'ALVSKYY10';
+    openModal();
+    updateModalSummary();
+    toast('Kupon ALVSKYY10 diterapkan');
+  });
+
+  /* COPY KONTAK */
+  document.getElementById('copyContactBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(`${WA_NUMBER} · ${EMAIL_ADDR}`);
+      toast('Kontak disalin');
+    } catch {
+      toast('Gagal menyalin');
+    }
+  });
 
   /* CHAT BADGE */
-  const floatChat = document.querySelector('.float-chat');
-  if (floatChat) {
-    floatChat.addEventListener('click', () => {
-      const b = document.getElementById('chatBadge');
-      if (b) b.style.display = 'none';
+  const chatBadge = document.getElementById('chatBadge');
+  if (chatBadge) chatBadge.textContent = '1';
+
+  /* SEARCH SERVER */
+  const searchSrv = document.getElementById('searchSrv');
+  if (searchSrv) {
+    searchSrv.addEventListener('input', () => {
+      const q = searchSrv.value.toLowerCase();
+      document.querySelectorAll('.srv-item').forEach(item => {
+        const txt = item.textContent.toLowerCase();
+        item.style.display = txt.includes(q) ? '' : 'none';
+      });
     });
   }
 
   /* INIT RENDER */
   renderAll();
-  updateModalSummary();
 </script>
 </body>
 </html>
