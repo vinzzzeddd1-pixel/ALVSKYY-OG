@@ -197,7 +197,6 @@
     background: #020610;
     clip-path: polygon(90px 0, 100% 0, 100% 100%, 0 100%);
     overflow: hidden;
-    transform: translateZ(0);
   }
   .hero-cut::before {
     content: "";
@@ -219,7 +218,7 @@
   }
   #hero-video {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; z-index: 2; transform: translateZ(0); pointer-events: none;
+    object-fit: cover; z-index: 2; pointer-events: none;
     display: block;
   }
 
@@ -697,7 +696,6 @@
     .sec-title { font-size: 1.8rem; }
     .sec-desc { font-size: 0.96rem; margin-bottom: 20px; }
 
-    /* Bento Dashboard 2 kolom di desktop */
     .bento-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -722,7 +720,6 @@
     .quick-order-grid { grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
     .quick-order-grid select { min-width: 220px; }
 
-    /* Jasa & Produk 3 kolom */
     .cards-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -730,7 +727,6 @@
     }
     .cards-3 .card { margin-bottom: 0; }
 
-    /* Cara kerja 3 kolom */
     .steps-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -738,7 +734,6 @@
     }
     .steps-3 .step { margin-bottom: 0; flex-direction: column; padding: 20px; }
 
-    /* Paket 2 kolom */
     .paket-grid {
       display: grid;
       grid-template-columns: 0.9fr 1.1fr;
@@ -747,7 +742,6 @@
     }
     .paket-grid .card { margin-bottom: 0; }
 
-    /* FAQ 2 kolom */
     .faq-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -767,7 +761,7 @@
 </style>
 </head>
 <body>
-<audio id="live-audio" src="inti-audio-AZA.mp3" loop autoplay preload="auto"></audio>
+<audio id="live-audio" src="inti-audio-AZA.mp3" loop playsinline preload="auto"></audio>
 <div id="scroll-progress"></div>
 <canvas id="bg-canvas"></canvas>
 
@@ -958,7 +952,7 @@
       <div class="hero-visual-col">
         <div class="hero-cut-wrap">
           <div class="hero-cut">
-            <video id="hero-video" autoplay loop muted playsinline preload="auto" disablepictureinpicture src="video_tanpa_audio.mp4"></video>
+            <video id="hero-video" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="video_tanpa_audio.mp4"></video>
           </div>
         </div>
       </div>
@@ -1577,32 +1571,58 @@
   const heroVideo = document.getElementById('hero-video');
   const liveAudio = document.getElementById('live-audio');
 
-  /* VIDEO LIVE (menggantikan Vanta net kiri) */
+  /* VIDEO LIVE (video_tanpa_audio.mp4) */
   if (heroVideo) {
     heroVideo.muted = true;
     heroVideo.defaultMuted = true;
     heroVideo.playsInline = true;
+    heroVideo.setAttribute('playsinline', '');
+    heroVideo.setAttribute('webkit-playsinline', '');
     heroVideo.disablePictureInPicture = true;
-    const playVid = () => heroVideo.play().catch(() => {});
+    const playVid = () => {
+      const p = heroVideo.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+    try { heroVideo.load(); } catch (e) {}
     playVid();
-    heroVideo.addEventListener('canplay', playVid, { once: true });
+    ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough'].forEach(ev => {
+      heroVideo.addEventListener(ev, playVid, { once: true });
+    });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) heroVideo.pause();
-      else playVid();
+      if (document.hidden) {
+        heroVideo.pause();
+      } else {
+        playVid();
+      }
+    });
+    ['pointerdown', 'touchstart', 'click', 'scroll'].forEach(evt => {
+      window.addEventListener(evt, playVid, { passive: true });
     });
   }
 
-  /* SOUND LIVE (tanpa tombol on/off) */
+  /* SOUND LIVE (inti-audio-AZA.mp3) tanpa tombol on/off */
   if (liveAudio) {
     liveAudio.loop = true;
+    liveAudio.preload = 'auto';
+    liveAudio.volume = 1;
+    liveAudio.muted = false;
+    liveAudio.setAttribute('playsinline', '');
     const playLive = () => {
+      if (!liveAudio.paused) return;
       const p = liveAudio.play();
       if (p && p.catch) p.catch(() => {});
     };
+    try { liveAudio.load(); } catch (e) {}
     playLive();
-    window.addEventListener('load', playLive, { once: true });
-    ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt => {
-      window.addEventListener(evt, playLive, { once: true, passive: true });
+    window.addEventListener('load', playLive);
+    window.addEventListener('pageshow', playLive);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) playLive();
+    });
+    ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (liveAudio.paused) playLive();
+      }, { passive: true, capture: true });
     });
   }
 
@@ -1874,103 +1894,65 @@
       dot.setAttribute('cy', '90');
       return;
     }
-    const y1 = Math.max(64, 88 - Math.min(22, val * 4));
-    const y2 = Math.max(48, 82 - Math.min(34, val * 6));
-    const y3 = Math.max(26, 72 - Math.min(46, val * 8));
-    const dLine = `M0,88 C70,${y1} 150,${y2} 230,${y2} C270,${y2} 295,${y3} 320,${y3}`;
-    line.setAttribute('d', dLine);
-    area.setAttribute('d', `${dLine} L320,96 L0,96 Z`);
+    const y1 = Math.max(64, 88 - Math.min(60, val * 14));
+    line.setAttribute('d', `M0,88 C90,88 140,${y1} 210,${y1} S290,${y1} 320,${y1}`);
+    area.setAttribute('d', `M0,88 C90,88 140,${y1} 210,${y1} S290,${y1} 320,${y1} L320,96 L0,96 Z`);
     dot.setAttribute('cx', '320');
-    dot.setAttribute('cy', String(y3));
+    dot.setAttribute('cy', y1);
   }
 
   function renderAll() {
     const st = loadState();
     const total = st.website + st.roblox + st.produk;
+
     document.getElementById('sTotal').textContent = total;
     document.getElementById('sWeb').textContent = st.website;
     document.getElementById('sRob').textContent = st.roblox;
     document.getElementById('sProd').textContent = st.produk;
     document.getElementById('sActive').textContent = total;
     document.getElementById('mHistory').textContent = total;
-    document.getElementById('todayVal').textContent = total;
-    document.getElementById('chartTotal').textContent = total;
+    document.getElementById('leaderCount').textContent = `${total} pesanan teratas`;
     document.getElementById('miniOrd').textContent = total;
-    document.getElementById('leaderCount').textContent = total === 0 ? '0 pesanan teratas' : total + ' pesanan teratas';
-    document.getElementById('chatBadge').textContent = total === 0 ? '1' : total;
-    document.getElementById('rWeb').textContent = st.website + 'x';
-    document.getElementById('rRob').textContent = st.roblox + 'x';
-    document.getElementById('rProd').textContent = st.produk + 'x';
-    const max = Math.max(total, 1);
-    document.getElementById('bWeb').style.width = Math.round((st.website / max) * 100) + '%';
-    document.getElementById('bRob').style.width = Math.round((st.roblox / max) * 100) + '%';
-    document.getElementById('bProd').style.width = Math.round((st.produk / max) * 100) + '%';
-    document.getElementById('todayDelta').textContent = total === 0 ? '0% dari kemarin' : '+' + total + ' pesanan baru';
+
+    document.getElementById('todayVal').textContent = total;
+    document.getElementById('todayDelta').textContent = `${total}% dari kemarin`;
+    document.getElementById('chartTotal').textContent = total;
+
+    const maxCat = Math.max(1, st.website, st.roblox, st.produk);
+    document.getElementById('rWeb').textContent = `${st.website}x`;
+    document.getElementById('rRob').textContent = `${st.roblox}x`;
+    document.getElementById('rProd').textContent = `${st.produk}x`;
+    document.getElementById('bWeb').style.width = `${Math.round((st.website / maxCat) * 100)}%`;
+    document.getElementById('bRob').style.width = `${Math.round((st.roblox / maxCat) * 100)}%`;
+    document.getElementById('bProd').style.width = `${Math.round((st.produk / maxCat) * 100)}%`;
+
     renderChart();
   }
-  renderAll();
 
-  /* TERMINAL */
-  const termOut = document.getElementById('termOut');
-  function logTerm(cmd, msg, cls = 'ok') {
-    const ts = new Date().toTimeString().slice(0, 8);
-    const div = document.createElement('div');
-    div.innerHTML = `<span class="cmd">[${ts}] ${cmd}&gt;</span> <span class="${cls}">${msg}</span>`;
-    termOut.appendChild(div);
-    termOut.scrollTop = termOut.scrollHeight;
-  }
-  function recordOrder(key, source = 'manual') {
+  function addOrder(type, silent = false) {
     const st = loadState();
-    const map = { web: 'website', website: 'website', roblox: 'roblox', produk: 'produk' };
-    const k = map[key] || 'website';
-    st[k] = (st[k] || 0) + 1;
-    st.log.push({ t: Date.now(), k, source });
-    if (st.log.length > 50) st.log.shift();
+    const key = type === 'website' ? 'website' : type === 'roblox' ? 'roblox' : 'produk';
+    st[key] = (st[key] || 0) + 1;
+    st.log.unshift({ type: key, at: new Date().toISOString() });
+    if (st.log.length > 20) st.log = st.log.slice(0, 20);
     saveState(st);
-    haptic(18);
-    const total = st.website + st.roblox + st.produk;
-    logTerm('order ' + k, `Tercatat. Total: ${total}`, 'ok');
-    toast(`Pesanan ${k.toUpperCase()} dicatat (${total})`);
+    haptic(15);
+    if (!silent) {
+      toast(`Pesanan ${key} dicatat`);
+      const label = key === 'website' ? 'Jasa Bikin Website' : key === 'roblox' ? 'Jasa Map Roblox' : 'Produk Digital';
+      const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Halo Alvskyy OG, saya ingin pesan: ${label}`)}`;
+      window.open(waUrl, '_blank', 'noopener');
+    }
   }
-  function execTerm(raw) {
-    const cmd = raw.trim().toLowerCase();
-    if (!cmd) return;
-    logTerm(cmd, 'dieksekusi...', 'warn');
-    if (cmd === 'help') logTerm('help', 'order web | order roblox | order produk | status | theme dark | theme light | wa | mail | reset', 'ok');
-    else if (cmd === 'status') {
-      const st = loadState();
-      const total = st.website + st.roblox + st.produk;
-      logTerm('status', `Total=${total} (web:${st.website}, roblox:${st.roblox}, produk:${st.produk}) | FPS=${fpsVal}`, 'ok');
-    } else if (cmd === 'order web' || cmd === 'order roblox' || cmd === 'order produk') recordOrder(cmd.split(' ')[1], 'terminal');
-    else if (cmd === 'theme dark') { setTheme('dark', true); logTerm('theme dark', 'Aktif', 'ok'); }
-    else if (cmd === 'theme light') { setTheme('light', true); logTerm('theme light', 'Aktif', 'ok'); }
-    else if (cmd === 'wa') { window.open(`https://wa.me/${WA_NUMBER}`, '_blank'); logTerm('wa', 'Membuka WA', 'ok'); }
-    else if (cmd === 'mail') { window.location.href = `mailto:${EMAIL_ADDR}`; logTerm('mail', 'Membuka email', 'ok'); }
-    else if (cmd === 'reset') { localStorage.removeItem('alvskyy_orders_v8'); renderAll(); logTerm('reset', 'Data kembali 0', 'ok'); toast('Data direset ke 0'); }
-    else logTerm(cmd, 'Tidak dikenal. Ketik help.', 'warn');
-  }
-  document.getElementById('termForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const inp = document.getElementById('termInput');
-    execTerm(inp.value); inp.value = '';
-  });
-  document.querySelectorAll('.term-chip').forEach(btn => {
-    btn.addEventListener('click', () => { haptic(); execTerm(btn.dataset.cmd); });
-  });
+
   document.getElementById('addOrder').addEventListener('click', () => {
-    const v = document.getElementById('pickOrder').value;
-    recordOrder(v, 'button');
-    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Halo Alvskyy OG, saya ingin pesan layanan: ' + v)}`, '_blank');
+    addOrder(document.getElementById('pickOrder').value);
   });
 
-  /* QUICK CLICK RANK ITEM */
   document.querySelectorAll('.rank-item[data-quick]').forEach(el => {
-    el.addEventListener('click', () => {
-      recordOrder(el.dataset.quick, 'rank');
-    });
+    el.addEventListener('click', () => addOrder(el.dataset.quick));
   });
 
-  /* CHART TABS */
   document.querySelectorAll('#chartTypeTabs .chip-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#chartTypeTabs .chip-btn').forEach(b => b.classList.remove('active'));
@@ -1978,6 +1960,50 @@
       currentChartType = btn.dataset.type;
       renderChart();
     });
+  });
+
+  /* CONSOLE */
+  const termOut = document.getElementById('termOut');
+  function termLog(cmd, msg, cls = 'ok') {
+    const row = document.createElement('div');
+    row.innerHTML = `<span class="cmd">${cmd}&gt;</span> <span class="${cls}">${msg}</span>`;
+    termOut.appendChild(row);
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+  function runCmd(raw) {
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    if (cmd === 'help') {
+      termLog('help', 'Perintah: order web | order roblox | order produk | status | theme dark | theme light | reset', 'warn');
+    } else if (cmd === 'order web' || cmd === 'order roblox' || cmd === 'order produk') {
+      const t = cmd.split(' ')[1];
+      addOrder(t === 'web' ? 'website' : t, true);
+      termLog(cmd, `Pesanan ${t} dicatat.`, 'ok');
+    } else if (cmd === 'status') {
+      const st = loadState();
+      const tot = st.website + st.roblox + st.produk;
+      termLog('status', `Total pesanan: ${tot} (Web:${st.website}, Roblox:${st.roblox}, Produk:${st.produk})`, 'ok');
+    } else if (cmd === 'theme dark') {
+      setTheme('dark');
+      termLog(cmd, 'Tema diubah ke gelap.', 'ok');
+    } else if (cmd === 'theme light') {
+      setTheme('light');
+      termLog(cmd, 'Tema diubah ke terang.', 'ok');
+    } else if (cmd === 'reset') {
+      saveState({ website: 0, roblox: 0, produk: 0, log: [] });
+      termLog('reset', 'Data pesanan direset ke 0.', 'warn');
+    } else {
+      termLog(cmd, 'Perintah tidak dikenal. Ketik help.', 'warn');
+    }
+  }
+  document.getElementById('termForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = document.getElementById('termInput');
+    runCmd(inp.value);
+    inp.value = '';
+  });
+  document.querySelectorAll('.term-chip').forEach(ch => {
+    ch.addEventListener('click', () => runCmd(ch.dataset.cmd));
   });
 
   /* FAQ */
@@ -1991,20 +2017,25 @@
   const searchSrv = document.getElementById('searchSrv');
   if (searchSrv) {
     searchSrv.addEventListener('input', () => {
-      const q = searchSrv.value.toLowerCase().trim();
-      document.querySelectorAll('.srv-item').forEach(item => {
-        item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+      const q = searchSrv.value.toLowerCase();
+      document.querySelectorAll('.srv-item').forEach(el => {
+        el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
       });
     });
   }
 
+  /* COPY CONTACT */
+  document.getElementById('copyContactBtn').addEventListener('click', () => {
+    const txt = `WA: ${WA_NUMBER} | Email: ${EMAIL_ADDR}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => toast('Kontak disalin')).catch(() => toast(txt));
+    } else {
+      toast(txt);
+    }
+  });
+
   /* MODAL QRIS */
   const pkgModal = document.getElementById('pkgModal');
-  const closeModal = document.getElementById('closeModal');
-  const openModalBtn1 = document.getElementById('openModalBtn1');
-  const openModalBtn2 = document.getElementById('openModalBtn2');
-  const openPkgModal = document.getElementById('openPkgModal');
-  const sendWaModal = document.getElementById('sendWaModal');
   const mService = document.getElementById('mService');
   const mTier = document.getElementById('mTier');
   const mCoupon = document.getElementById('mCoupon');
@@ -2012,77 +2043,66 @@
   const qrisSvg = document.getElementById('qrisSvg');
 
   function drawQris(seedStr) {
-    if (!qrisSvg) return;
-    let hash = 0;
-    for (let i = 0; i < seedStr.length; i++) hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
-    let html = '<rect width="21" height="21" fill="#fff"/>';
-    const rnd = () => {
-      hash = (hash * 1664525 + 1013904223) | 0;
-      return ((hash >>> 0) % 100) / 100;
-    };
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    let out = '';
     for (let y = 0; y < 21; y++) {
       for (let x = 0; x < 21; x++) {
-        const finder = (x < 7 && y < 7) || (x >= 14 && y < 7) || (x < 7 && y >= 14);
+        const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+        let fill = false;
         if (finder) {
-          if (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) {
-            html += `<rect x="${x}" y="${y}" width="1" height="1" fill="#020617"/>`;
-          }
-          continue;
+          const fx = x > 13 ? x - 14 : x;
+          const fy = y > 13 ? y - 14 : y;
+          if (fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4)) fill = true;
+        } else {
+          h = (Math.imul(h, 1664525) + 1013904223) | 0;
+          fill = ((h >>> 16) & 1) === 1;
         }
-        if (rnd() > 0.52) html += `<rect x="${x}" y="${y}" width="1" height="1" fill="#020617"/>`;
+        if (fill) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="#0f172a"/>`;
       }
     }
-    qrisSvg.innerHTML = html;
+    qrisSvg.innerHTML = out;
   }
 
   function updateModalSummary() {
-    const svc = mService.value;
-    const tier = mTier.value;
-    const base = tier === 'prioritas' ? 700000 : 100000;
-    const coup = (mCoupon.value || '').trim().toUpperCase();
-    let discount = 0;
-    if (coup === 'ALVSKYY10') discount = 0.1;
-    else if (coup === 'OG2026') discount = 0.2;
-    const final = Math.round(base * (1 - discount));
-    mSummary.textContent = `Layanan: ${svc.toUpperCase()} · Paket: ${tier.toUpperCase()} · Total: Rp ${final.toLocaleString('id-ID')}${discount ? ' (Diskon aktif)' : ''}`;
-    drawQris(svc + tier + coup + final);
+    let price = mTier.value === 'prioritas' ? 700000 : 100000;
+    const cp = mCoupon.value.trim().toUpperCase();
+    let disc = 0;
+    if (cp === 'ALVSKYY10') disc = 10000;
+    else if (cp === 'OG2026') disc = 20000;
+    const finalPrice = Math.max(0, price - disc);
+    const fmt = n => 'Rp ' + n.toLocaleString('id-ID');
+    mSummary.textContent = `${mService.options[mService.selectedIndex].text} · ${mTier.options[mTier.selectedIndex].text} → ${fmt(finalPrice)}${disc ? ` (Kupon -${fmt(disc)})` : ''}`;
+    drawQris(`${mService.value}-${mTier.value}-${finalPrice}-${cp}`);
   }
 
-  function openModal(tierPref) {
-    if (tierPref) mTier.value = tierPref;
+  function openModal(tier = 'standar') {
+    mTier.value = tier;
     updateModalSummary();
     pkgModal.classList.add('open');
   }
-  openModalBtn1.addEventListener('click', () => openModal('standar'));
-  openModalBtn2.addEventListener('click', () => openModal('prioritas'));
-  if (openPkgModal) openPkgModal.addEventListener('click', () => openModal('prioritas'));
-  closeModal.addEventListener('click', () => pkgModal.classList.remove('open'));
+  document.getElementById('openModalBtn1').addEventListener('click', () => openModal('standar'));
+  document.getElementById('openModalBtn2').addEventListener('click', () => openModal('prioritas'));
+  document.getElementById('openPkgModal').addEventListener('click', () => openModal('prioritas'));
+  document.getElementById('closeModal').addEventListener('click', () => pkgModal.classList.remove('open'));
   pkgModal.addEventListener('click', e => { if (e.target === pkgModal) pkgModal.classList.remove('open'); });
   [mService, mTier, mCoupon].forEach(el => el.addEventListener('input', updateModalSummary));
-  updateModalSummary();
-
-  const couponBtn = document.getElementById('couponBtn');
-  if (couponBtn) {
-    couponBtn.addEventListener('click', () => {
-      mCoupon.value = 'ALVSKYY10';
-      openModal(mTier.value);
-    });
-  }
-
-  sendWaModal.addEventListener('click', () => {
-    const txt = `Halo Alvskyy OG,\n\n${mSummary.textContent}\nKupon: ${mCoupon.value || '-'}\n\nMohon info pengerjaan selanjutnya.`;
-    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(txt)}`, '_blank');
+  document.getElementById('couponBtn').addEventListener('click', () => {
+    openModal('standar');
+    mCoupon.value = 'ALVSKYY10';
+    updateModalSummary();
+  });
+  document.getElementById('sendWaModal').addEventListener('click', () => {
+    const summary = mSummary.textContent;
+    const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Halo Alvskyy OG, saya ingin pesan paket:\n${summary}`)}`;
+    window.open(url, '_blank', 'noopener');
   });
 
-  /* COPY CONTACT */
-  const copyContactBtn = document.getElementById('copyContactBtn');
-  if (copyContactBtn) {
-    copyContactBtn.addEventListener('click', () => {
-      const txt = `WhatsApp: ${WA_NUMBER} · Email: ${EMAIL_ADDR}`;
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Kontak disalin'));
-      else toast(txt);
-    });
-  }
+  /* INIT */
+  renderAll();
 </script>
 </body>
 </html>
