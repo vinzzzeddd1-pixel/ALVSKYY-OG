@@ -1113,7 +1113,13 @@
   const heroVideo = document.getElementById('hero-video');
   const liveAudio = document.getElementById('live-audio');
 
-  /* VIDEO LIVE */
+  /* ============================================================
+     VIDEO LIVE — FIX
+     - Autoplay muted + playsinline wajib (muted adalah kunci
+       agar browser mengizinkan autoplay tanpa gesture).
+     - Fallback beberapa nama file.
+     - Retry otomatis pada: error, visibilitychange, gesture.
+     ============================================================ */
   if (heroVideo) {
     heroVideo.muted = true;
     heroVideo.defaultMuted = true;
@@ -1123,7 +1129,7 @@
     heroVideo.setAttribute('muted', '');
     heroVideo.setAttribute('playsinline', '');
     heroVideo.setAttribute('webkit-playsinline', '');
-    heroVideo.disablePictureInPicture = true;
+    try { heroVideo.disablePictureInPicture = true; } catch (e) {}
 
     const playVid = () => {
       try {
@@ -1144,19 +1150,23 @@
     let vidIdx = 0;
 
     const tryVideoSrc = () => {
-      if (vidIdx >= videoCandidates.length) {
-        console.warn('[VIDEO] Semua kandidat gagal dimuat.');
+      while (vidIdx < videoCandidates.length) {
+        const next = videoCandidates[vidIdx];
+        const currentAttr = (heroVideo.getAttribute('src') || '').trim();
+        if (currentAttr && currentAttr.toLowerCase() === next.toLowerCase()) {
+          // sudah dipakai, coba play saja lalu lanjut ke kandidat berikut bila error
+          playVid();
+          vidIdx++;
+          return;
+        }
+        heroVideo.src = next;
+        try { heroVideo.load(); } catch (e) {}
+        playVid();
         return;
       }
-      const src = videoCandidates[vidIdx];
-      console.log('[VIDEO] Mencoba:', src);
-      heroVideo.src = src;
-      try { heroVideo.load(); } catch (e) {}
-      playVid();
     };
 
     heroVideo.addEventListener('error', () => {
-      console.warn('[VIDEO] Gagal:', heroVideo.currentSrc || heroVideo.src);
       vidIdx++;
       tryVideoSrc();
     });
@@ -1171,17 +1181,15 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        try { heroVideo.pause(); } catch (e) {}
-      } else {
-        playVid();
-      }
+      if (!document.hidden) playVid();
     });
 
-    ['pointerdown', 'touchstart', 'click', 'scroll'].forEach(evt => {
+    ['pointerdown', 'touchstart', 'click', 'scroll', 'keydown'].forEach(evt => {
       window.addEventListener(evt, playVid, { passive: true });
     });
 
+    // Coba mainkan sekarang. Jika src dari HTML gagal, error handler akan
+    // memutar kandidat berikutnya.
     if (heroVideo.getAttribute('src')) {
       playVid();
     } else {
@@ -1189,12 +1197,16 @@
     }
   }
 
-  /* AUDIO LIVE */
+  /* ============================================================
+     AUDIO LIVE — FIX
+     Strategi: mulai muted (autoplay policy mengizinkan),
+     lalu unmute pada gesture pertama (click/touch/key/scroll).
+     Ini jalur paling andal lintas Chrome/Firefox/Safari.
+     ============================================================ */
   if (liveAudio) {
     liveAudio.loop = true;
     liveAudio.preload = 'auto';
     liveAudio.volume = 0.9;
-    liveAudio.muted = false;
     liveAudio.setAttribute('playsinline', '');
     liveAudio.setAttribute('webkit-playsinline', '');
 
@@ -1204,82 +1216,91 @@
       'inti audio-AZA_restoration.mp3'
     ];
     let audIdx = 0;
-    let audioUnlocked = false;
+    let audioPlaying = false;
+    let audioUnmuted = false;
 
-    const tryPlayAudio = (label = '') => {
-      if (!liveAudio) return;
-      liveAudio.muted = false;
+    // Mulai muted agar browser izinkan autoplay
+    liveAudio.muted = true;
 
-      if (liveAudio.readyState < 2) {
-        console.log('[AUDIO] Belum siap, readyState:', liveAudio.readyState, '|', label);
-        return;
-      }
-
+    const attemptPlayMuted = () => {
+      if (!liveAudio || liveAudio.readyState < 2) return;
+      if (audioPlaying && !liveAudio.paused) return;
+      liveAudio.muted = true;
       const p = liveAudio.play();
       if (p && p.then) {
-        p.then(() => {
-          if (!audioUnlocked) {
-            audioUnlocked = true;
-            console.log('[AUDIO] ✓ BERHASIL diputar | src:', liveAudio.src, '| dur:', liveAudio.duration);
-          }
-        }).catch(err => {
-          console.log('[AUDIO] ✗ Ditolak browser:', err.name, '|', label);
-        });
+        p.then(() => { audioPlaying = true; }).catch(() => {});
       }
     };
 
-    liveAudio.addEventListener('error', () => {
-      console.error('[AUDIO] ❌ GAGAL MUAT:', liveAudio.currentSrc || liveAudio.src);
-      audIdx++;
-      if (audIdx < audioCandidates.length) {
-        const nextSrc = audioCandidates[audIdx];
-        console.log('[AUDIO] Mencoba kandidat berikutnya:', nextSrc);
-        liveAudio.src = nextSrc;
-        try { liveAudio.load(); } catch (e) {}
-        tryPlayAudio('fallback-' + nextSrc);
+    const unlockAudio = () => {
+      if (!liveAudio || liveAudio.readyState < 2) return;
+      if (audioUnmuted) return;
+      if (audioPlaying && liveAudio.muted) {
+        // Sudah playing muted — cukup unmute
+        liveAudio.muted = false;
+        audioUnmuted = true;
+        liveAudio.play().catch(() => {
+          liveAudio.muted = true;
+          audioUnmuted = false;
+        });
+      } else {
+        // Belum playing — coba play unmuted langsung pada gesture ini
+        liveAudio.muted = false;
+        const p = liveAudio.play();
+        if (p && p.then) {
+          p.then(() => {
+            audioPlaying = true;
+            audioUnmuted = true;
+          }).catch(() => {
+            liveAudio.muted = true;
+            audioUnmuted = false;
+          });
+        }
       }
-    });
+    };
 
-    tryPlayAudio('init');
+    // Coba mulai muted secepat mungkin
+    attemptPlayMuted();
 
-    ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'durationchange'].forEach(ev => {
+    ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough'].forEach(ev => {
       liveAudio.addEventListener(ev, () => {
-        tryPlayAudio('evt-' + ev);
+        if (!audioPlaying) attemptPlayMuted();
       });
     });
 
-    const unlockEvents = ['click','touchstart','pointerdown','pointerup',
-                          'mousedown','mouseup','keydown','touchend',
-                          'wheel','scroll','focus','input','keypress'];
-    unlockEvents.forEach(evt => {
-      document.addEventListener(evt, () => tryPlayAudio('gesture-' + evt), { passive: true, capture: true });
+    // Unlock pada gesture apa pun
+    ['click', 'touchstart', 'pointerdown', 'pointerup', 'keydown', 'scroll', 'wheel'].forEach(evt => {
+      document.addEventListener(evt, unlockAudio, { passive: true, capture: true });
     });
 
+    // Resume jika paused
     liveAudio.addEventListener('pause', () => {
-      if (audioUnlocked && !document.hidden) {
-        setTimeout(() => tryPlayAudio('resume-pause'), 180);
+      if (audioPlaying && !document.hidden) {
+        setTimeout(() => {
+          if (audioUnmuted) {
+            liveAudio.muted = false;
+          }
+          liveAudio.play().catch(() => {});
+        }, 250);
       }
     });
 
-    const retryTimer = setInterval(() => {
-      if (audioUnlocked && !liveAudio.paused) {
-        clearInterval(retryTimer);
-        return;
-      }
-      tryPlayAudio('retry');
-    }, 800);
-    setTimeout(() => clearInterval(retryTimer), 60000);
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) tryPlayAudio('vis');
-    });
-
-    setTimeout(() => {
-      if (liveAudio.readyState === 0) {
-        console.log('[AUDIO] readyState 0 setelah 2s, paksa load()');
+    // Fallback nama file
+    liveAudio.addEventListener('error', () => {
+      audIdx++;
+      if (audIdx < audioCandidates.length) {
+        liveAudio.src = audioCandidates[audIdx];
         try { liveAudio.load(); } catch (e) {}
       }
-    }, 2000);
+    });
+
+    // Resume saat tab kembali aktif
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && audioPlaying) {
+        if (audioUnmuted) liveAudio.muted = false;
+        liveAudio.play().catch(() => {});
+      }
+    });
   }
 
   /* CANVAS NEURAL RINGAN */
@@ -1793,49 +1814,30 @@
     el.addEventListener('change', updateModalSummary);
   });
 
-  document.getElementById('sendWaModal').addEventListener('click', () => {
-    const svcLabels = { website: 'Bikin Website', roblox: 'Map Roblox', produk: 'Produk Digital' };
-    const svcLabel = svcLabels[mService.value] || 'Layanan';
-    const tierLabel = mTier.value === 'prioritas' ? 'Prioritas' : 'Standar';
-    const { discount, final, coupon } = getPriceInfo();
-    const fmt = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
-    let text = 'Halo Alvskyy OG, saya ingin pesan:\n';
-    text += '• Layanan: ' + svcLabel + '\n';
-    text += '• Paket: ' + tierLabel + '\n';
-    text += '• Total: ' + fmt(final);
-    if (discount > 0) text += ' (kupon ' + coupon + ', hemat ' + fmt(discount) + ')';
-    text += '\nMohon info QRIS dan langkah selanjutnya.';
-    window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
-  });
+  /* Handler WhatsApp Modal — dilengkapi */
+  const sendWaModal = document.getElementById('sendWaModal');
+  if (sendWaModal) {
+    sendWaModal.addEventListener('click', () => {
+      const svcLabels = { website: 'Bikin Website', roblox: 'Map Roblox', produk: 'Produk Digital' };
+      const svcLabel = svcLabels[mService.value] || 'Layanan';
+      const tierLabel = mTier.value === 'prioritas' ? 'Prioritas' : 'Standar';
+      const { discount, final, coupon } = getPriceInfo();
+      const fmt = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+      const lines = [
+        'Halo Alvskyy OG, saya ingin pesan paket:',
+        '',
+        `Layanan : ${svcLabel}`,
+        `Paket   : ${tierLabel}`,
+        `Total   : ${fmt(final)}`
+      ];
+      if (coupon && discount > 0) lines.push(`Kupon   : ${coupon} (−${fmt(discount)})`);
+      lines.push('', 'Mohon konfirmasi pembayaran QRIS. Terima kasih.');
+      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener');
+    });
+  }
 
-  document.getElementById('couponBtn').addEventListener('click', () => {
-    haptic();
-    toast('Kupon tersedia: ALVSKYY10 (10%) · OG2026 (20%)');
-  });
-
-  document.getElementById('copyContactBtn').addEventListener('click', async () => {
-    const text = 'WA: ' + WA_NUMBER + '\nEmail: ' + EMAIL_ADDR;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      }
-      haptic();
-      toast('Kontak disalin ke clipboard');
-    } catch (err) {
-      toast('Gagal menyalin kontak');
-    }
-  });
-
-  /* INIT */
+  /* Init render state pesanan */
   renderAll();
 </script>
 </body>
