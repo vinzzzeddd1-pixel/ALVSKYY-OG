@@ -8,7 +8,493 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* ... (seluruh CSS asli, tidak diubah) ... */
+  :root {
+    --bg: #f5f7fb;
+    --grid: rgba(15, 23, 42, 0.045);
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-soft: #eef2f7;
+    --border: rgba(15, 23, 42, 0.1);
+    --text: #0b1324;
+    --muted: #5b687d;
+    --primary: #071126;
+    --primary-text: #ffffff;
+    --green: #16a34a;
+    --green-soft: rgba(22, 163, 74, 0.13);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.13);
+    --red: #ef4444;
+    --indigo: #4f46e5;
+    --cyan: #0284c7;
+    --pill: rgba(255, 255, 255, 0.96);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    --term-bg: #05080f;
+  }
+  [data-theme="dark"] {
+    --bg: #04070d;
+    --grid: rgba(255, 255, 255, 0.032);
+    --surface: #0a101b;
+    --surface-2: #0e1626;
+    --surface-soft: #121c2f;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #f1f5f9;
+    --primary-text: #04070d;
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.16);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --red: #f87171;
+    --indigo: #818cf8;
+    --cyan: #38bdf8;
+    --pill: rgba(10, 16, 27, 0.94);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --term-bg: #03060c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  [data-theme="dark"] #bg-canvas { opacity: 0.72; }
+
+  #scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--indigo));
+    z-index: 200;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .top-wrap {
+    position: sticky;
+    top: 10px;
+    z-index: 90;
+    display: flex;
+    justify-content: center;
+    padding: 0 12px;
+    margin-bottom: 12px;
+  }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--pill);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 8px;
+    box-shadow: var(--shadow);
+  }
+  .desktop-brand, .desktop-nav { display: none; }
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .flag {
+    width: 30px; height: 30px; border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    background: linear-gradient(to bottom, #dc2626 50%, #fff 50%);
+    display: inline-block;
+  }
+  .pill-menu {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-text);
+    border: none;
+    display: grid; place-items: center;
+    cursor: pointer;
+  }
+  .charge-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #f59e0b;
+    margin-left: 1px;
+    line-height: 1;
+  }
+  .container { width: 100%; padding: 0 16px; }
+
+  .hero-grid { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .hero-visual-col { order: -1; }
+  .hero-cut-wrap { width: 100%; padding-left: 10px; margin-bottom: 14px; overflow: hidden; }
+  .hero-cut {
+    position: relative; width: 100%; height: 232px;
+    background: #020610;
+    clip-path: polygon(90px 0, 100% 0, 100% 100%, 0 100%);
+    overflow: hidden;
+  }
+  .hero-cut::before {
+    content: ""; position: absolute;
+    left: -14px; top: 0; bottom: 0; width: 20px;
+    background: #0b1f42; transform: rotate(-14deg); z-index: 4;
+  }
+  .hero-cut::after {
+    content: ""; position: absolute;
+    left: 2px; top: 0; bottom: 0; width: 10px;
+    background: var(--bg); transform: rotate(-14deg); z-index: 3;
+  }
+  #hero-video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; z-index: 2; pointer-events: none; display: block;
+    transform: translateZ(0); backface-visibility: hidden; will-change: transform;
+  }
+  .meta-row {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 6px 12px; font-size: 0.86rem; color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .meta-row strong { color: var(--text); font-weight: 800; }
+  .clock-txt {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums; font-weight: 500; letter-spacing: -0.02em;
+  }
+  .dot-g { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 5px; }
+  .dot-d { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: inline-block; margin-right: 5px; }
+  .sun-greet {
+    display: inline-flex; align-items: center; gap: 5px;
+    color: var(--text); font-weight: 600; font-size: 0.88rem;
+  }
+  .sun-ico { color: var(--amber); display: inline-flex; align-items: center; }
+  .greet-chev { color: var(--muted); flex-shrink: 0; }
+  h1.hero-title {
+    font-size: clamp(1.82rem, 8.1vw, 2.38rem);
+    font-weight: 800; line-height: 1.14; letter-spacing: -0.028em; margin-bottom: 10px;
+  }
+  h1.hero-title .word-mask { display: inline-block; overflow: hidden; vertical-align: top; }
+  h1.hero-title .word { display: inline-block; transform: translateY(110%); }
+  .brand-spaced {
+    font-size: 0.78rem; letter-spacing: 0.36em; font-weight: 800;
+    color: var(--text); text-transform: uppercase; margin-bottom: 14px;
+  }
+  .desc-left {
+    border-left: 2.5px solid var(--indigo); padding-left: 13px;
+    color: var(--muted); font-size: 0.92rem; line-height: 1.58;
+    margin-bottom: 18px; font-weight: 500;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .btn-main {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 52px; padding: 0 18px; border-radius: 13px;
+    background: var(--primary); color: var(--primary-text);
+    font-size: 0.96rem; font-weight: 800; text-decoration: none; border: none; cursor: pointer;
+  }
+  .arrow-square {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: rgba(127, 127, 127, 0.28); display: grid; place-items: center;
+  }
+  .btn-sec {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 0 18px; border-radius: 13px;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    font-size: 0.96rem; font-weight: 800; text-decoration: none; cursor: pointer;
+  }
+  .wide-row {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; min-height: 62px; padding: 10px 14px; border-radius: 15px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); text-decoration: none; font-size: 0.98rem;
+    margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .wide-row .left { display: flex; align-items: center; gap: 9px; font-weight: 800; }
+  .wide-row .right { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.84rem; font-weight: 600; }
+
+  section { padding: 22px 0 4px; }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+  .sec-ico {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: var(--primary); color: var(--primary-text);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .sec-title { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; }
+  .sec-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px 14px; margin-bottom: 12px;
+    overflow: hidden; box-shadow: var(--shadow);
+  }
+  .card-head-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;
+  }
+  .live-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface-soft); border: 1px solid var(--border);
+  }
+
+  .tel-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .tel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 7px 4px; text-align: center; }
+  .tel-box strong { display: block; font-size: 0.86rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .tel-box span { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .stat-hero-wrap { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: center; }
+  .stat-ring-box { position: relative; width: 132px; height: 132px; margin: 0 auto; }
+  .stat-ring-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { stroke: var(--surface-soft); stroke-width: 9; fill: none; }
+  .ring-fg { stroke: var(--primary); stroke-width: 9; fill: none; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+  .ring-center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .ring-center strong { font-size: 2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ring-center span { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .trio-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .trio-item svg { margin: 0 auto 4px; display: block; color: var(--indigo); }
+  .trio-item strong { display: block; font-size: 1.12rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .trio-item span { font-size: 0.68rem; color: var(--muted); }
+
+  .chart-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chip-group { display: flex; gap: 4px; background: var(--surface-soft); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
+  .chip-btn { border: none; background: transparent; color: var(--muted); font-size: 0.74rem; font-weight: 800; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .chip-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+  .chart-wrap { position: relative; }
+  .chart-svg { width: 100%; height: 108px; display: block; }
+  .chart-tooltip { position: absolute; top: 6px; right: 6px; background: var(--primary); color: var(--primary-text); font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 8px; pointer-events: none; }
+  .chart-axis { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); padding-top: 6px; margin-top: 4px; border-top: 1px solid var(--border); }
+
+  .rank-item { padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .rank-item:last-child { border-bottom: none; }
+  .rank-line { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700; }
+  .rank-name { display: flex; align-items: center; gap: 8px; }
+  .rank-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--surface-soft); border: 1px solid var(--border); display: grid; place-items: center; color: var(--text); }
+  .rank-track { height: 7px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
+  .rank-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--indigo)); border-radius: 99px; transition: width 0.3s ease; }
+
+  .term-box { background: var(--term-bg); color: #e2e8f0; border-radius: 12px; border: 1px solid rgba(56,189,248,0.28); padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; margin-bottom: 8px; }
+  .term-out { max-height: 104px; overflow-y: auto; margin-bottom: 8px; line-height: 1.45; }
+  .term-out .cmd { color: #38bdf8; }
+  .term-out .ok { color: #4ade80; }
+  .term-out .warn { color: #fbbf24; }
+  .term-form { display: flex; gap: 6px; }
+  .term-form input { flex: 1; min-height: 42px; background: #0b1324; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 0 10px; color: #f8fafc; font-family: inherit; font-size: 0.78rem; outline: none; }
+  .term-form button { min-height: 42px; padding: 0 14px; border-radius: 8px; border: none; background: #38bdf8; color: #020617; font-weight: 800; font-size: 0.76rem; cursor: pointer; }
+  .term-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .term-chip { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+  .quick-order-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+  .pill-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; margin-bottom: 10px; }
+  .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .profile-l { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #0f172a, #2563eb); color: #fff; font-weight: 800; font-size: 0.94rem; display: grid; place-items: center; position: relative; flex-shrink: 0; }
+  .avatar-badge { position: absolute; right: -2px; bottom: -2px; width: 19px; height: 19px; border-radius: 50%; background: #6366f1; color: #fff; display: grid; place-items: center; font-size: 0.6rem; }
+  .p-name { font-weight: 800; font-size: 0.98rem; }
+  .p-sub { font-size: 0.8rem; color: var(--muted); }
+  .p-online { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 7px; }
+  .btn-grid a, .btn-grid button { min-height: 44px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; cursor: pointer; }
+  .bg-dark { background: var(--primary); color: var(--primary-text); border-color: transparent; }
+  .bg-light { background: var(--surface-soft); color: var(--text); }
+
+  .search-bar { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--muted); font-size: 0.88rem; margin-bottom: 10px; }
+  .search-bar input { border: none; background: transparent; outline: none; color: var(--text); width: 100%; font-size: 0.88rem; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 8px; background: var(--surface-soft); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; }
+  .cluster-meter-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+  .cluster-meter-ring { width: 64px; height: 64px; flex-shrink: 0; }
+  .cluster-meter-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .cluster-meter-info { flex: 1; font-size: 0.82rem; color: var(--muted); }
+  .cluster-meter-info strong { display: block; color: var(--text); font-size: 0.94rem; }
+
+  .mini-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .mini-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
+  .mini-box strong { display: block; font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .mini-box span { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; }
+
+  .srv-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .srv-name { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 0.94rem; }
+  .srv-tag { font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--surface-soft); border: 1px solid var(--border); }
+  .srv-state { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; background: var(--surface-soft); }
+  .srv-state.ok { background: var(--green-soft); color: var(--green); }
+  .srv-state.warn { background: var(--amber-soft); color: var(--amber); }
+  .srv-cap { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  .maint { background: var(--amber-soft); border: 1px solid rgba(217, 119, 6, 0.35); border-radius: 10px; padding: 10px; font-size: 0.82rem; margin-top: 8px; }
+
+  .step { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .step-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border); display: grid; place-items: center; flex-shrink: 0; }
+  .step h4 { font-size: 0.94rem; font-weight: 800; margin-bottom: 3px; }
+  .step p { font-size: 0.84rem; color: var(--muted); }
+
+  .pkg-chip { display: inline-block; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px; }
+  .pkg-title { font-size: 1.18rem; font-weight: 800; margin-bottom: 4px; }
+  .pkg-list { list-style: none; margin: 10px 0; display: grid; gap: 8px; }
+  .pkg-list li { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--muted); }
+  .btn-block { display: grid; place-items: center; width: 100%; min-height: 48px; border-radius: 11px; border: none; background: var(--primary); color: var(--primary-text); font-weight: 800; font-size: 0.9rem; text-decoration: none; cursor: pointer; }
+  .coupon { display: block; margin: 10px auto 0; padding: 8px 14px; border-radius: 999px; border: 1px dashed var(--border); background: transparent; color: var(--text); font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; }
+  .cmp-pre { font-size: 0.7rem; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+  .cmp-title { font-size: 1.14rem; font-weight: 800; margin: 2px 0; }
+  .cmp-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  table.cmp th, table.cmp td { padding: 9px 5px; border-bottom: 1px solid var(--border); text-align: center; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; font-weight: 700; }
+  table.cmp th { background: var(--surface-soft); color: var(--muted); }
+  .ok { color: var(--green); font-weight: 800; }
+  .no { color: var(--muted); }
+
+  .faq-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+  .faq-btn { width: 100%; min-height: 54px; padding: 12px 14px; background: transparent; border: none; color: var(--text); font-size: 0.88rem; font-weight: 800; text-align: left; display: flex; align-items: center; gap: 9px; cursor: pointer; }
+  .faq-arrow { font-size: 0.72rem; transition: transform 0.2s; }
+  .faq-card.open .faq-arrow { transform: rotate(90deg); }
+  .faq-body { display: none; padding: 0 14px 14px 32px; font-size: 0.84rem; color: var(--muted); }
+  .faq-card.open .faq-body { display: block; }
+
+  footer { border-top: 1px solid var(--border); margin-top: 22px; padding: 22px 0 98px; }
+  .f-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; }
+  .f-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 12px; }
+  .f-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; }
+  .f-ico-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .f-ico-row a, .f-ico-row button { width: 44px; height: 44px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: grid; place-items: center; text-decoration: none; cursor: pointer; }
+  .f-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px; margin-bottom: 16px; }
+  .f-col h5 { font-size: 0.7rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  .f-col a { display: flex; align-items: center; gap: 7px; min-height: 40px; font-size: 0.84rem; font-weight: 700; color: var(--text); text-decoration: none; }
+  .f-copy { text-align: center; font-size: 0.8rem; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--border); margin-bottom: 10px; }
+  .f-top-wrap { text-align: center; }
+  .f-top { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); color: var(--text); font-size: 0.84rem; font-weight: 800; text-decoration: none; }
+
+  .float-chat { position: fixed; left: 12px; bottom: 70px; width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; color: var(--text); text-decoration: none; z-index: 80; box-shadow: var(--shadow); }
+  .float-chat .badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 999px; background: var(--red); color: #fff; font-size: 0.66rem; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+  .float-logo { position: fixed; left: 12px; bottom: 14px; width: 46px; height: 46px; border-radius: 50%; background: #05070b; color: #fff; border: 2.5px solid rgba(255,255,255,0.85); box-shadow: var(--shadow); display: grid; place-items: center; z-index: 80; cursor: pointer; }
+  .float-down { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--muted); display: grid; place-items: center; z-index: 80; text-decoration: none; box-shadow: var(--shadow); }
+
+  .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 110; }
+  .backdrop.open { display: block; }
+  .drawer { display: none; position: fixed; top: 0; right: 0; width: min(84vw, 330px); height: 100%; background: var(--surface); border-left: 1px solid var(--border); z-index: 120; overflow-y: auto; }
+  .drawer.open { display: block; }
+  .drawer-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 2; }
+  .drawer-top h3 { font-size: 1.04rem; font-weight: 800; }
+  .drawer-x { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+  .drawer-sec { padding: 8px 8px 6px; border-bottom: 1px solid var(--border); }
+  .drawer-sec h4 { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 8px; font-size: 0.86rem; font-weight: 800; }
+  .drawer-a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid transparent; color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+  .drawer-a.active { background: var(--surface-soft); color: var(--text); border-color: var(--border); }
+
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.68); z-index: 150; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; color: var(--text); max-height: 90vh; overflow-y: auto; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .modal-head h3 { font-size: 1.06rem; font-weight: 800; }
+  .modal-field { margin-bottom: 9px; }
+  .modal-field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+  .modal-field select, .modal-field input { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); padding: 0 10px; font-size: 0.86rem; }
+  .qris-box { display: grid; place-items: center; padding: 10px; margin: 8px 0; background: #fff; border-radius: 12px; border: 1px solid #cbd5e1; }
+  .qris-note { font-size: 0.74rem; color: var(--muted); text-align: center; margin-bottom: 8px; }
+
+  .toast-wrap { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 200; display: grid; gap: 6px; pointer-events: none; width: min(92vw, 340px); }
+  .toast { background: #0f172a; color: #f8fafc; border: 1px solid rgba(56,189,248,0.4); padding: 9px 12px; border-radius: 11px; font-size: 0.78rem; font-weight: 700; text-align: center; }
+  #lottie-badge { width: 38px; height: 38px; display: grid; place-items: center; }
+
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.45s ease, transform 0.45s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  @media (min-width: 768px) {
+    body::before { background-size: 34px 34px; }
+    .top-wrap { top: 14px; padding: 0 24px; }
+    .pill { width: 100%; max-width: 1160px; justify-content: space-between; border-radius: 18px; padding: 8px 14px; gap: 12px; }
+    .desktop-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; letter-spacing: 0.06em; }
+    .desktop-nav { display: flex; align-items: center; gap: 4px; }
+    .desktop-nav a { padding: 8px 12px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 0.86rem; font-weight: 700; }
+    .desktop-nav a:hover { background: var(--surface-soft); color: var(--text); }
+    .mobile-only-pill { display: none; }
+    .pill-menu { width: 42px; height: 42px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; padding-top: 18px; margin-bottom: 12px; }
+    .hero-visual-col { order: 2; }
+    .hero-cut-wrap { padding-left: 0; margin-bottom: 0; }
+    .hero-cut { height: 380px; clip-path: polygon(80px 0, 100% 0, 100% 100%, 0 100%); border-radius: 18px; border: 1px solid var(--border); }
+    h1.hero-title { font-size: clamp(2.6rem, 4.4vw, 3.65rem); line-height: 1.08; margin-bottom: 14px; }
+    .brand-spaced { font-size: 0.86rem; letter-spacing: 0.42em; margin-bottom: 18px; }
+    .desc-left { font-size: 1rem; padding-left: 16px; margin-bottom: 24px; }
+    .btn-row { gap: 12px; margin-bottom: 14px; }
+    .wide-row { max-width: 520px; }
+    section { padding: 42px 0 10px; }
+    .sec-head { gap: 14px; margin-bottom: 8px; }
+    .sec-ico { width: 46px; height: 46px; border-radius: 13px; }
+    .sec-title { font-size: 1.8rem; }
+    .sec-desc { font-size: 0.96rem; margin-bottom: 20px; }
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .bento-grid .card { margin-bottom: 0; padding: 20px; border-radius: 18px; }
+    .card { padding: 20px; border-radius: 18px; margin-bottom: 16px; }
+    .tel-strip { grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .tel-box { padding: 10px 6px; }
+    .tel-box strong { font-size: 1rem; }
+    .stat-hero-wrap { grid-template-columns: 160px 1fr; gap: 20px; }
+    .stat-ring-box { width: 152px; height: 152px; }
+    .trio { gap: 12px; }
+    .trio-item { padding: 14px 10px; }
+    .trio-item strong { font-size: 1.4rem; }
+    .chart-svg { height: 132px; }
+    .quick-order-grid { grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    .quick-order-grid select { min-width: 220px; }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .cards-3 .card { margin-bottom: 0; }
+    .steps-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .steps-3 .step { margin-bottom: 0; flex-direction: column; padding: 20px; }
+    .paket-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; align-items: start; }
+    .paket-grid .card { margin-bottom: 0; }
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .faq-grid .faq-card { margin-bottom: 0; }
+    footer { padding: 34px 0 44px; margin-top: 36px; }
+    .f-cols { grid-template-columns: 1.4fr 1fr 1fr; }
+    .float-chat, .float-logo, .float-down { display: none; }
+  }
+
+  @media (max-width: 374px) {
+    .container { padding: 0 12px; }
+    h1.hero-title { font-size: 1.7rem; }
+  }
 </style>
 </head>
 <body>
@@ -16,7 +502,603 @@
 <div id="scroll-progress"></div>
 <canvas id="bg-canvas"></canvas>
 
-<!-- ... (seluruh HTML body asli, tidak diubah) ... -->
+<div class="app">
+  <div class="top-wrap">
+    <div class="pill">
+      <div class="desktop-brand">
+        <span class="flag" style="width:24px;height:24px;"></span>
+        ALVSKYY OG
+      </div>
+      <div class="desktop-nav">
+        <a href="#hero">Beranda</a>
+        <a href="#statistik">Statistik</a>
+        <a href="#layanan">Studio</a>
+        <a href="#jasa">Jasa</a>
+        <a href="#paket">Paket</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <span class="pill-btn mobile-only-pill" aria-label="Indonesia"><span class="flag"></span></span>
+      <span class="pill-btn" id="batWrap" title="Baterai perangkat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
+        <span id="batTxt">100%</span>
+        <span id="batChargeIco" class="charge-ico" style="display:none;" aria-label="Sedang cas">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+      </span>
+      <a class="pill-btn mobile-only-pill" href="#paket" aria-label="Paket">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+      </a>
+      <a class="pill-btn mobile-only-pill" href="#layanan" aria-label="Studio">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+      <button class="pill-btn" id="themeBtn" aria-label="Ganti Tema">
+        <svg id="themeIco" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="pill-menu" id="menuBtn" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-top">
+      <h3>Alvskyy Archive</h3>
+      <button class="drawer-x" id="closeMenu" aria-label="Tutup">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-sec">
+      <h4>Utama <span>⌄</span></h4>
+      <a class="drawer-a active" href="#hero"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> Beranda</a>
+      <a class="drawer-a" href="#statistik"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/><path d="M6 9V6a6 6 0 0 1 12 0v3"/></svg> Statistik Studio</a>
+      <a class="drawer-a" href="#jasa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 9 8.5 12 2"/></svg> Layanan Utama</a>
+      <a class="drawer-a" href="#paket"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/></svg> Paket &amp; Panduan</a>
+      <a class="drawer-a" href="#faq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1"/></svg> Pertanyaan Umum</a>
+    </div>
+    <div class="drawer-sec">
+      <h4>Studio <span>⌄</span></h4>
+      <a class="drawer-a" href="#layanan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/></svg> Profil Studio</a>
+      <a class="drawer-a" href="#cluster"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg> Daftar Cluster</a>
+      <a class="drawer-a" href="#jasa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Bikin Website</a>
+      <a class="drawer-a" href="#jasa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/></svg> Map Roblox</a>
+      <a class="drawer-a" href="#produk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg> Produk Digital</a>
+    </div>
+    <div class="drawer-sec">
+      <h4>Bantuan <span>⌄</span></h4>
+      <a class="drawer-a" href="#faq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg> FAQ</a>
+      <a class="drawer-a" href="#cara"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/></svg> Cara Kerja</a>
+      <a class="drawer-a" href="https://wa.me/62895623047660" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/></svg> Saluran &amp; WhatsApp</a>
+      <a class="drawer-a" href="mailto:alvamni0@gmail.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg> Email Owner</a>
+    </div>
+  </aside>
+
+  <div id="hero" class="container">
+    <div class="hero-grid">
+      <div class="hero-text-col">
+        <div class="meta-row">
+          <span class="clock-txt" id="clockTxt">00:00:00</span>
+          <span>|</span>
+          <span class="sun-greet">
+            <span id="greetIco" class="sun-ico">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+            <span id="greetTxt">Selamat datang</span>
+            <svg class="greet-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </div>
+
+        <div class="meta-row" style="margin-bottom:14px;">
+          <span><span class="dot-g"></span> <strong>1</strong> Studio online</span>
+          <span style="margin-left:8px;"><strong id="mHistory">0</strong> Riwayat pesanan</span>
+          <span class="live-tag" id="onlineState">LIVE</span>
+        </div>
+
+        <h1 class="hero-title" id="heroTitle">
+          <span class="word-mask"><span class="word">Bangun</span></span>
+          <span class="word-mask"><span class="word">website</span></span>
+          <span class="word-mask"><span class="word">&amp;</span></span>
+          <span class="word-mask"><span class="word">Map</span></span>
+          <span class="word-mask"><span class="word">pribadimu</span></span>
+          <span class="word-mask"><span class="word">di</span></span>
+          <span class="word-mask"><span class="word">platform</span></span>
+        </h1>
+
+        <div class="brand-spaced">A L V S K Y Y &nbsp; O G</div>
+
+        <div class="desc-left">
+          Hubungkan kebutuhan website atau map Roblox Anda, atur gaya dan ruang lingkup, lalu pesanan langsung dicatat. Mulai bangun website pribadimu tanpa biaya tersembunyi—layanan tetap aktif selama studio Alvskyy OG beroperasi, dengan batas revisi dan pengaturan yang jelas.
+        </div>
+
+        <div class="btn-row">
+          <a class="btn-main" href="https://wa.me/62895623047660" target="_blank" rel="noopener">
+            Buat Pesanan
+            <span class="arrow-square">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+            </span>
+          </a>
+          <a class="btn-sec" href="#layanan">
+            <span class="dot-d"></span>
+            List Layanan
+          </a>
+        </div>
+
+        <a class="wide-row" href="#statistik">
+          <span class="left">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <path d="M13 26V11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M13 15C8.5 14 6 10.5 6 6.5C10.5 6.5 13 10 13 15Z" fill="currentColor"/>
+              <path d="M13 19C17.5 18 20 14.5 20 10.5C15.5 10.5 13 14 13 19Z" fill="currentColor"/>
+              <path d="M13 23C8.5 22 6 18.5 6 14.5C10.5 14.5 13 18 13 23Z" fill="currentColor"/>
+              <text x="23" y="21" text-anchor="middle" font-size="15" font-weight="800" fill="#d97706" font-family="sans-serif">1</text>
+            </svg>
+            Leaderboard
+          </span>
+          <span class="right">
+            <span id="leaderCount">0 pesanan teratas</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="hero-visual-col">
+        <div class="hero-cut-wrap">
+          <div class="hero-cut">
+            <video id="hero-video" src="Alvin%20zidna.mp4" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <section id="statistik" class="reveal">
+      <div class="sec-head">
+        <div class="sec-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></div>
+        <h2 class="sec-title">Statistik Studio</h2>
+      </div>
+      <p class="sec-desc">Dashboard real-time kinerja layanan Alvskyy OG dari perangkat Anda.</p>
+
+      <div class="tel-strip">
+        <div class="tel-box"><strong id="telFps">60</strong><span>FPS Nyata</span></div>
+        <div class="tel-box"><strong id="telMem">0%</strong><span>Memori JS</span></div>
+        <div class="tel-box"><strong id="telBat">100%</strong><span>Baterai</span></div>
+        <div class="tel-box"><strong id="telNet">ON</strong><span>Jaringan</span></div>
+      </div>
+
+      <div class="bento-grid">
+        <div class="card">
+          <div class="card-head-row"><span>&gt; alvskyy / total</span><span class="live-tag"><span class="dot-d"></span> LIVE</span></div>
+          <div class="stat-hero-wrap">
+            <div class="stat-ring-box">
+              <svg viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="48"/>
+                <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+              </svg>
+              <div class="ring-center"><div><strong id="sTotal">0</strong><span>Pesanan</span></div></div>
+            </div>
+            <div class="trio">
+              <div class="trio-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><strong id="sWeb">0</strong><span>Jasa Website</span></div>
+              <div class="trio-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg><strong id="sRob">0</strong><span>Jasa Roblox</span></div>
+              <div class="trio-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><strong id="sProd">0</strong><span>Produk Digital</span></div>
+            </div>
+          </div>
+          <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);display:flex;justify-content:space-between;">
+            <span><span class="dot-d"></span> Data nyata perangkat. 0 tetap 0.</span>
+            <strong id="sActive">0</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row"><span>&gt; alvskyy / trafik-pesanan</span><span class="live-tag"><span class="dot-d"></span> LIVE</span></div>
+          <div class="chart-controls">
+            <div>
+              <div style="font-size:0.7rem;color:var(--muted);letter-spacing:0.06em;">PESANAN HARI INI</div>
+              <div style="font-size:1.65rem;font-weight:800;" id="todayVal">0</div>
+              <div style="font-size:0.76rem;color:var(--red);font-weight:700;" id="todayDelta">0% dari kemarin</div>
+            </div>
+            <div class="chip-group" id="chartTypeTabs">
+              <button class="chip-btn active" data-type="jasa">Jasa</button>
+              <button class="chip-btn" data-type="produk">Produk</button>
+              <button class="chip-btn" data-type="total">Total</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-tooltip" id="chartTip">0 pesanan</div>
+            <svg class="chart-svg" viewBox="0 0 320 96" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g stroke="currentColor" stroke-opacity="0.09" stroke-width="1">
+                <line x1="0" y1="24" x2="320" y2="24"/>
+                <line x1="0" y1="48" x2="320" y2="48"/>
+                <line x1="0" y1="72" x2="320" y2="72"/>
+              </g>
+              <path id="chartArea" d="M0,90 L320,90 L320,96 L0,96 Z" fill="url(#ag)" color="var(--text)"/>
+              <path id="chartLine" d="M0,90 L320,90" fill="none" stroke="currentColor" stroke-width="2.4" color="var(--text)"/>
+              <circle id="chartDot" cx="320" cy="90" r="4" fill="currentColor" color="var(--indigo)"/>
+            </svg>
+          </div>
+          <div class="chart-axis">
+            <span>14 hari lalu</span>
+            <span>7 hari lalu</span>
+            <span>Hari ini</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);margin-top:8px;">
+            <span><span class="dot-d"></span> 14 HARI TERAKHIR</span>
+            <span>TOTAL <strong id="chartTotal">0</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row"><span>&gt; alvskyy / top-layanan</span><span class="live-tag"><span class="dot-d"></span> LIVE</span></div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-bottom:8px;">TOP LAYANAN (KLIK UNTUK CATAT CEPAT)</div>
+          <div class="rank-item" data-quick="website">
+            <div class="rank-line">
+              <span class="rank-name"><span class="rank-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg></span><span>01 Bikin Website</span></span>
+              <span id="rWeb">0x</span>
+            </div>
+            <div class="rank-track"><div class="rank-fill" id="bWeb" style="width:0%"></div></div>
+          </div>
+          <div class="rank-item" data-quick="roblox">
+            <div class="rank-line">
+              <span class="rank-name"><span class="rank-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg></span><span>02 Map Roblox</span></span>
+              <span id="rRob">0x</span>
+            </div>
+            <div class="rank-track"><div class="rank-fill" id="bRob" style="width:0%"></div></div>
+          </div>
+          <div class="rank-item" data-quick="produk">
+            <div class="rank-line">
+              <span class="rank-name"><span class="rank-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg></span><span>03 Produk Digital</span></span>
+              <span id="rProd">0x</span>
+            </div>
+            <div class="rank-track"><div class="rank-fill" id="bProd" style="width:0%"></div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+            <span><span class="dot-d"></span> CONNECTION STABLE</span>
+            <span>ALVSKYY CONSOLE</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row"><span>&gt; alvskyy / console</span><span id="lottie-badge"></span></div>
+          <div class="term-box">
+            <div class="term-out" id="termOut">
+              <div><span class="cmd">system&gt;</span> <span class="ok">ALVSKYY CORE siap. Data awal: 0 pesanan (nyata).</span></div>
+              <div><span class="cmd">system&gt;</span> Ketik <span class="warn">help</span> atau pakai tombol cepat.</div>
+            </div>
+            <form class="term-form" id="termForm">
+              <input type="text" id="termInput" placeholder="order web | status | theme dark..." autocomplete="off">
+              <button type="submit">RUN</button>
+            </form>
+          </div>
+          <div class="term-chips">
+            <button type="button" class="term-chip" data-cmd="order web">order web</button>
+            <button type="button" class="term-chip" data-cmd="order roblox">order roblox</button>
+            <button type="button" class="term-chip" data-cmd="order produk">order produk</button>
+            <button type="button" class="term-chip" data-cmd="status">status</button>
+            <button type="button" class="term-chip" data-cmd="theme dark">dark</button>
+            <button type="button" class="term-chip" data-cmd="theme light">light</button>
+            <button type="button" class="term-chip" data-cmd="reset">reset</button>
+          </div>
+          <div class="quick-order-grid">
+            <select id="pickOrder" style="min-height:46px;border-radius:10px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);padding:0 10px;font-size:0.86rem;">
+              <option value="website">Jasa Bikin Website</option>
+              <option value="roblox">Jasa Map Roblox</option>
+              <option value="produk">Produk Digital</option>
+            </select>
+            <button id="addOrder" class="btn-block" type="button">Catat Pesanan + WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="layanan" class="reveal">
+      <div class="sec-head">
+        <div class="sec-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg></div>
+        <h2 class="sec-title">Studio Online &amp; Gateway</h2>
+      </div>
+      <p class="sec-desc">Status node studio aktif, kapasitas antrean, dan identitas operator.</p>
+
+      <div class="bento-grid">
+        <div class="card">
+          <span class="pill-tag"><span class="dot-g"></span> Studio Alvskyy</span>
+          <div class="profile-row">
+            <div class="profile-l">
+              <div class="avatar">AO<span class="avatar-badge">✎</span></div>
+              <div>
+                <div class="p-name">Alvskyy OG</div>
+                <div class="p-sub">+62 895-6230-47660 · alvamni0@gmail.com</div>
+              </div>
+            </div>
+            <span class="p-online"><span class="dot-g"></span> Online</span>
+          </div>
+          <div class="btn-grid">
+            <a class="bg-dark" href="#statistik">Kelola Studio</a>
+            <button type="button" class="bg-light" id="openPkgModal">Upgrade</button>
+            <a class="bg-light" href="https://wa.me/62895623047660" target="_blank" rel="noopener">→</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row"><span>GATEWAY CLUSTER</span><span class="live-tag"><span class="dot-g"></span> 1 ONLINE</span></div>
+          <div style="font-size:1.1rem;font-weight:800;margin-bottom:4px;">Server Studio Alvskyy</div>
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">Setiap sesi proyek berjalan mandiri dan menyimpan data pesanan di perangkat lokal.</p>
+          <div class="cluster-meter-row">
+            <div class="cluster-meter-ring">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="24" fill="none" stroke="var(--surface-soft)" stroke-width="6"/>
+                <circle id="clusterRing" cx="30" cy="30" r="24" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0"/>
+              </svg>
+            </div>
+            <div class="cluster-meter-info">
+              <strong id="clusterLoadText">0 / 4 slot terpakai</strong>
+              <span id="clusterLeftText">4 slot tersedia untuk antrean baru</span>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="chip">Indonesia</span>
+            <span class="chip">Termux Local</span>
+            <span class="chip">MP4 Smooth</span>
+          </div>
+          <div class="mini-4">
+            <div class="mini-box"><strong>1</strong><span>SERVER</span></div>
+            <div class="mini-box"><strong>1</strong><span>ONLINE</span></div>
+            <div class="mini-box"><strong id="miniOrd">0</strong><span>PESANAN</span></div>
+            <div class="mini-box"><strong id="miniMem">0%</strong><span>MEMORI</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cluster" class="reveal">
+      <div class="sec-head">
+        <div class="sec-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></div>
+        <h2 class="sec-title">Daftar Server Cluster</h2>
+      </div>
+      <p class="sec-desc" id="clusterTime">Diperbarui · 00.00.00</p>
+      <div class="search-bar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchSrv" placeholder="Cari nama layanan atau cluster">
+      </div>
+      <div class="bento-grid">
+        <div class="card srv-item">
+          <div class="srv-head">
+            <div class="srv-name"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg>Server 1 <span class="srv-tag">S1</span></div>
+            <span class="srv-state ok"><span class="dot-g"></span> Online</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--muted);">alvskyy-og.local · node utama</div>
+          <div class="srv-cap"><span>KAPASITAS</span><span><strong id="srvUsed">0 / 4</strong> slot</span></div>
+          <div class="srv-cap"><span>SLOT TERSEDIA</span><span><strong id="srvLeft">4 slot</strong></span></div>
+        </div>
+        <div class="card srv-item">
+          <div class="srv-head">
+            <div class="srv-name"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg>Server 2 <span class="srv-tag">S2</span></div>
+            <span class="srv-state warn">Maintenance</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--muted);">alvskyy-og.local · node cadangan</div>
+          <div class="maint"><strong>Sedang dalam perawatan</strong><br>Proyek tambahan di server ini ditutup sementara. Mohon gunakan Server 1.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="jasa" class="reveal">
+      <div class="sec-head">
+        <div class="sec-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 9 8.5 12 2"/></svg></div>
+        <h2 class="sec-title">Jasa Utama</h2>
+      </div>
+      <p class="sec-desc">Paket standar mulai Rp100.000, pengerjaan langsung dari HP atau desktop.</p>
+      <div class="cards-3">
+        <div class="card srv-item">
+          <h3 style="font-size:1.14rem;margin-bottom:5px;">Bikin Website</h3>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;">Landing page, portfolio pribadi, atau katalog UMKM. Responsif di HP 375px hingga desktop.</p>
+          <strong style="font-size:0.94rem;">Mulai Rp 100.000</strong>
+        </div>
+        <div class="card srv-item">
+          <h3 style="font-size:1.14rem;margin-bottom:5px;">Map Roblox</h3>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;">Konsep map, layout, UI, dan scripting dasar untuk obby, showcase, atau hangout.</p>
+          <strong style="font-size:0.94rem;">Mulai Rp 100.000</strong>
+        </div>
+        <div class="card srv-item">
+          <h3 style="font-size:1.14rem;margin-bottom:5px;">Revisi &amp; Optimasi</h3>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;">Perbaikan tampilan website atau optimasi map Roblox yang sudah berjalan.</p>
+          <strong style="font-size:0.94rem;">Mulai Rp 50.000</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="produk" class="reveal">
+      <div class="sec-head">
+        <div class="sec-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></div>
+        <h2 class="sec-title">Produk Digital</h2>
+      </div>
+      <p class="sec-desc">File siap pakai tanpa antrean jasa.</p>
+      <div class="bento-grid">
+        <div class="card srv-item">
+          <h4 style="font-size:1rem;margin-bottom:4px;">Template Website Starter</h4>
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">HTML/CSS siap edit, mendukung tema terang/gelap.</p>
+          <strong style="font-size:0.9rem;">Rp 100.000</strong>
+        </div>
+        <div class="card srv-item">
+          <h4 style="font-size:1rem;margin-bottom:4px;">Paket Aset Map Roblox</h4>
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">Checklist layout + UI kit pemula untuk Roblox Studio.</p>
+          <strong style="font-size:0.9rem;">Rp 100.000</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="cara" class="reveal">
+      <div class="sec-head">
+        <div class="sec-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+        <h2 class="sec-title">Cara kerja</h2>
+      </div>
+      <div class="steps-3">
+        <div class="step">
+          <div class="step-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div><h4>1. Isi data</h4><p>Masukkan jenis layanan, kebutuhan proyek, dan kontak untuk melanjutkan pesanan.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+          <div><h4>2. Tautkan</h4><p>Sepakati harga dan estimasi pengerjaan. DP 50% untuk jasa, 100% untuk produk.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <div><h4>3. Pesanan aktif</h4><p>Hasil dikirim sesuai kesepakatan, revisi, lalu pelunasan.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="paket" class="reveal">
+      <div class="sec-head">
+        <div class="sec-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 9 8.5 12 2"/></svg></div>
+        <h2 class="sec-title">Paket</h2>
+      </div>
+      <div class="paket-grid">
+        <div class="card">
+          <span class="pkg-chip">Via QRIS</span>
+          <h3 class="pkg-title">Beli Paket Prioritas</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Paket <strong>Standar mulai Rp100.000</strong> dan <strong>Prioritas mulai Rp700.000</strong>. Pilih paket, bayar, dan prioritas aktif setelah pembayaran masuk.</p>
+          <ul class="pkg-list">
+            <li><span class="dot-d"></span> Standar: mulai Rp100.000</li>
+            <li><span class="dot-d"></span> Prioritas: mulai Rp700.000</li>
+            <li><span class="dot-d"></span> Bayar lewat QRIS dinamis</li>
+            <li><span class="dot-d"></span> Prioritas aktif setelah pembayaran terkonfirmasi</li>
+          </ul>
+          <button class="btn-block" id="openModalBtn1" type="button">Pesan Paket</button>
+          <button class="coupon" id="couponBtn" type="button">Punya kode kupon? (ALVSKYY10 / OG2026)</button>
+        </div>
+        <div class="card">
+          <div class="cmp-pre">PERBANDINGAN</div>
+          <div class="cmp-title">Perbedaan Paket</div>
+          <div class="cmp-desc">Standar mulai Rp100.000 vs Prioritas mulai Rp700.000.</div>
+          <div style="overflow-x:auto;">
+            <table class="cmp">
+              <thead><tr><th></th><th>STANDAR</th><th>PRIORITAS</th></tr></thead>
+              <tbody>
+                <tr><td>Harga</td><td>Mulai Rp 100.000</td><td>Mulai Rp 700.000</td></tr>
+                <tr><td>Masa revisi</td><td>2 kali</td><td>6 kali</td></tr>
+                <tr><td>Antrean pengerjaan</td><td>Normal</td><td>Diprioritaskan</td></tr>
+                <tr><td>Scope halaman / map</td><td>Dasar</td><td>Full Custom</td></tr>
+                <tr><td>Ikon &amp; ilustrasi</td><td><span class="ok">✓</span></td><td><span class="ok">✓</span></td></tr>
+                <tr><td>Link WhatsApp langsung</td><td><span class="ok">✓</span></td><td><span class="ok">✓</span></td></tr>
+                <tr><td>Nama brand &amp; warna custom</td><td><span class="ok">✓</span></td><td><span class="ok">✓</span></td></tr>
+                <tr><td>Copywriting teks</td><td>Bawaan</td><td>Custom</td></tr>
+                <tr><td>Optimasi HP 375px &amp; Desktop</td><td><span class="ok">✓</span></td><td><span class="ok">✓</span></td></tr>
+                <tr><td>Source code diserahkan</td><td><span class="no">✕</span></td><td><span class="ok">✓</span></td></tr>
+                <tr><td>Revisi minor</td><td>7 hari</td><td>30 hari</td></tr>
+                <tr><td>Konsultasi WA</td><td>Terbatas</td><td>Prioritas Bebas</td></tr>
+                <tr><td>Prioritas fitur &amp; antrean</td><td><span class="no">✕</span></td><td><span class="ok">✓</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <button class="btn-block" id="openModalBtn2" type="button" style="margin-top:12px;">Naik ke Prioritas Rp700.000</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="reveal">
+      <div class="sec-head">
+        <div class="sec-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1"/></svg></div>
+        <h2 class="sec-title">Pertanyaan umum</h2>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-card"><button class="faq-btn"><span class="faq-arrow">▶</span> Apakah proyek tetap jalan kalau HP saya mati?</button><div class="faq-body">Website statis yang sudah di-deploy tetap bisa diakses. Untuk sesi Termux lokal, HP harus menyala saat pengerjaan.</div></div>
+        <div class="faq-card"><button class="faq-btn"><span class="faq-arrow">▶</span> Bagaimana kalau pesanan dibuat lewat chat WhatsApp?</button><div class="faq-body">Kirim kebutuhan ke 62895623047660, lalu scope dan harga disepakati sebelum mulai.</div></div>
+        <div class="faq-card"><button class="faq-btn"><span class="faq-arrow">▶</span> Bagaimana mengganti nama brand pada proyek?</button><div class="faq-body">Nama brand, warna, dan teks dapat diubah sesuai kesepakatan.</div></div>
+        <div class="faq-card"><button class="faq-btn"><span class="faq-arrow">▶</span> Apakah paket Standar mulai Rp100.000?</button><div class="faq-body">Ya, paket Standar mulai Rp100.000 dengan 2 kali revisi. Paket Prioritas mulai Rp700.000 untuk scope custom dan antrean diprioritaskan.</div></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="container">
+      <h3 class="f-title">Alvskyy Archive</h3>
+      <p class="f-desc">Platform jasa pembuatan website dan map Roblox yang praktis dan mudah dikelola dari satu halaman. Pihak ketiga, tidak berafiliasi dengan Roblox Corporation atau Meta.</p>
+      <div class="f-status"><span class="dot-d"></span> Server 1 · Sistem Operasional</div>
+      <div class="f-ico-row">
+        <a href="https://wa.me/62895623047660" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/></svg></a>
+        <a href="mailto:alvamni0@gmail.com" aria-label="Email"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg></a>
+        <button type="button" id="copyContactBtn" aria-label="Salin Kontak"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      </div>
+      <div class="f-cols">
+        <div class="f-col">
+          <h5>Produk &amp; Layanan</h5>
+          <a href="#paket">Paket &amp; Prioritas</a>
+          <a href="#jasa">Fitur Utama</a>
+          <a href="#layanan">Studio Saya</a>
+          <a href="#cluster">Daftar Cluster</a>
+          <a href="#statistik">Leaderboard</a>
+        </div>
+        <div class="f-col">
+          <h5>Panduan</h5>
+          <a href="#cara">Cara Kerja</a>
+          <a href="#statistik">Console Pesanan</a>
+          <a href="#faq">Pertanyaan Umum</a>
+        </div>
+        <div class="f-col">
+          <h5>Kontak Owner</h5>
+          <a href="https://wa.me/62895623047660" target="_blank" rel="noopener">WhatsApp: 62895623047660</a>
+          <a href="mailto:alvamni0@gmail.com">alvamni0@gmail.com</a>
+        </div>
+      </div>
+      <div class="f-copy">© 2026 <strong>Alvskyy Archive</strong> · alvamni0@gmail.com</div>
+      <div class="f-top-wrap"><a class="f-top" href="#hero">Kembali ke atas ↑</a></div>
+    </div>
+  </footer>
+</div>
+
+<a class="float-chat" href="https://wa.me/62895623047660" target="_blank" rel="noopener" aria-label="Chat WhatsApp">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <span class="badge" id="chatBadge">1</span>
+</a>
+<button class="float-logo" id="logoBtn" aria-label="Toggle Tema Cepat">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+    <path d="M16 7a5 5 0 1 0 0 10c-3-1-3-9 0-10z"/>
+    <path d="M8 12h6"/>
+  </svg>
+</button>
+<a class="float-down" href="#statistik" aria-label="Gulir ke bawah">
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+</a>
+
+<div class="modal-backdrop" id="pkgModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Pesan Paket / QRIS</h3>
+      <button class="drawer-x" id="closeModal" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-field">
+      <label for="mService">Jenis Layanan</label>
+      <select id="mService">
+        <option value="website">Bikin Website</option>
+        <option value="roblox">Map Roblox</option>
+        <option value="produk">Produk Digital</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label for="mTier">Paket</label>
+      <select id="mTier">
+        <option value="standar">Standar (Mulai Rp 100.000)</option>
+        <option value="prioritas">Prioritas (Mulai Rp 700.000)</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label for="mCoupon">Kode Kupon (ALVSKYY10 / OG2026)</label>
+      <input type="text" id="mCoupon" placeholder="Masukkan kupon">
+    </div>
+    <div id="mSummary" style="font-size:0.88rem;font-weight:800;margin:8px 0;"></div>
+    <div class="qris-box">
+      <svg id="qrisSvg" width="150" height="150" viewBox="0 0 21 21" shape-rendering="crispEdges"></svg>
+    </div>
+    <div class="qris-note">QRIS dinamis lokal. Konfirmasi akhir via WhatsApp owner.</div>
+    <button class="btn-block" id="sendWaModal" type="button">Kirim Ringkasan ke WhatsApp</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -25,9 +1107,626 @@
 <script src="https://unpkg.com/rough-notation/lib/rough-notation.iife.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
 <script>
-  /* ... (seluruh JS asli dari awal sampai tepat sebelum `function generateQRIS`) ... */
+  const root = document.documentElement;
+  const WA_NUMBER = '62895623047660';
+  const EMAIL_ADDR = 'alvamni0@gmail.com';
+  const heroVideo = document.getElementById('hero-video');
+  const liveAudio = document.getElementById('live-audio');
 
-  /* ====================== LENGKAPAN JS ====================== */
+  /* VIDEO LIVE */
+  if (heroVideo) {
+    heroVideo.muted = true;
+    heroVideo.defaultMuted = true;
+    heroVideo.loop = true;
+    heroVideo.autoplay = true;
+    heroVideo.playsInline = true;
+    heroVideo.setAttribute('muted', '');
+    heroVideo.setAttribute('playsinline', '');
+    heroVideo.setAttribute('webkit-playsinline', '');
+    heroVideo.disablePictureInPicture = true;
+
+    const playVid = () => {
+      try {
+        const p = heroVideo.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    };
+
+    const videoCandidates = [
+      'Alvin%20zidna.mp4',
+      'Alvin zidna.mp4',
+      '_restoration_Alvin%20zidna.mp4',
+      '_restoration_Alvin_zidna.mp4',
+      'quality_restoration.mp4',
+      'video_tanpa_audio.mp4',
+      'video_tanpa_audio%20(1).mp4'
+    ];
+    let vidIdx = 0;
+
+    const tryVideoSrc = () => {
+      if (vidIdx >= videoCandidates.length) {
+        console.warn('[VIDEO] Semua kandidat gagal dimuat.');
+        return;
+      }
+      const src = videoCandidates[vidIdx];
+      console.log('[VIDEO] Mencoba:', src);
+      heroVideo.src = src;
+      try { heroVideo.load(); } catch (e) {}
+      playVid();
+    };
+
+    heroVideo.addEventListener('error', () => {
+      console.warn('[VIDEO] Gagal:', heroVideo.currentSrc || heroVideo.src);
+      vidIdx++;
+      tryVideoSrc();
+    });
+
+    ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough'].forEach(ev => {
+      heroVideo.addEventListener(ev, playVid);
+    });
+
+    heroVideo.addEventListener('ended', () => {
+      try { heroVideo.currentTime = 0; } catch (e) {}
+      playVid();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        try { heroVideo.pause(); } catch (e) {}
+      } else {
+        playVid();
+      }
+    });
+
+    ['pointerdown', 'touchstart', 'click', 'scroll'].forEach(evt => {
+      window.addEventListener(evt, playVid, { passive: true });
+    });
+
+    if (heroVideo.getAttribute('src')) {
+      playVid();
+    } else {
+      tryVideoSrc();
+    }
+  }
+
+  /* AUDIO LIVE */
+  if (liveAudio) {
+    liveAudio.loop = true;
+    liveAudio.preload = 'auto';
+    liveAudio.volume = 0.9;
+    liveAudio.muted = false;
+    liveAudio.setAttribute('playsinline', '');
+    liveAudio.setAttribute('webkit-playsinline', '');
+
+    const audioCandidates = [
+      'inti-audio-AZA.mp3',
+      'inti audio-AZA.mp3',
+      'inti audio-AZA_restoration.mp3'
+    ];
+    let audIdx = 0;
+    let audioUnlocked = false;
+
+    const tryPlayAudio = (label = '') => {
+      if (!liveAudio) return;
+      liveAudio.muted = false;
+
+      if (liveAudio.readyState < 2) {
+        console.log('[AUDIO] Belum siap, readyState:', liveAudio.readyState, '|', label);
+        return;
+      }
+
+      const p = liveAudio.play();
+      if (p && p.then) {
+        p.then(() => {
+          if (!audioUnlocked) {
+            audioUnlocked = true;
+            console.log('[AUDIO] ✓ BERHASIL diputar | src:', liveAudio.src, '| dur:', liveAudio.duration);
+          }
+        }).catch(err => {
+          console.log('[AUDIO] ✗ Ditolak browser:', err.name, '|', label);
+        });
+      }
+    };
+
+    liveAudio.addEventListener('error', () => {
+      console.error('[AUDIO] ❌ GAGAL MUAT:', liveAudio.currentSrc || liveAudio.src);
+      audIdx++;
+      if (audIdx < audioCandidates.length) {
+        const nextSrc = audioCandidates[audIdx];
+        console.log('[AUDIO] Mencoba kandidat berikutnya:', nextSrc);
+        liveAudio.src = nextSrc;
+        try { liveAudio.load(); } catch (e) {}
+        tryPlayAudio('fallback-' + nextSrc);
+      }
+    });
+
+    tryPlayAudio('init');
+
+    ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'durationchange'].forEach(ev => {
+      liveAudio.addEventListener(ev, () => {
+        tryPlayAudio('evt-' + ev);
+      });
+    });
+
+    const unlockEvents = ['click','touchstart','pointerdown','pointerup',
+                          'mousedown','mouseup','keydown','touchend',
+                          'wheel','scroll','focus','input','keypress'];
+    unlockEvents.forEach(evt => {
+      document.addEventListener(evt, () => tryPlayAudio('gesture-' + evt), { passive: true, capture: true });
+    });
+
+    liveAudio.addEventListener('pause', () => {
+      if (audioUnlocked && !document.hidden) {
+        setTimeout(() => tryPlayAudio('resume-pause'), 180);
+      }
+    });
+
+    const retryTimer = setInterval(() => {
+      if (audioUnlocked && !liveAudio.paused) {
+        clearInterval(retryTimer);
+        return;
+      }
+      tryPlayAudio('retry');
+    }, 800);
+    setTimeout(() => clearInterval(retryTimer), 60000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) tryPlayAudio('vis');
+    });
+
+    setTimeout(() => {
+      if (liveAudio.readyState === 0) {
+        console.log('[AUDIO] readyState 0 setelah 2s, paksa load()');
+        try { liveAudio.load(); } catch (e) {}
+      }
+    }, 2000);
+  }
+
+  /* CANVAS NEURAL RINGAN */
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let dpr = 1, nodes = [];
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = window.innerWidth, h = window.innerHeight;
+    const count = w < 768 ? 20 : 36;
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.32, vy: (Math.random() - 0.5) * 0.32
+    }));
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function drawCanvas() {
+    const w = window.innerWidth, h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+    const dark = root.getAttribute('data-theme') === 'dark';
+    const strokeCol = dark ? 'rgba(56,189,248,0.22)' : 'rgba(2,132,199,0.14)';
+    const dotCol = dark ? 'rgba(125,211,252,0.7)' : 'rgba(79,70,229,0.45)';
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > w) n.vx *= -1;
+      if (n.y < 0 || n.y > h) n.vy *= -1;
+      for (let j = i + 1; j < nodes.length; j++) {
+        const m = nodes[j];
+        const dx = n.x - m.x, dy = n.y - m.y;
+        if (dx * dx + dy * dy < 15000) {
+          ctx.strokeStyle = strokeCol; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = dotCol;
+      ctx.beginPath(); ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  /* TOAST */
+  const toastWrap = document.getElementById('toastWrap');
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    toastWrap.appendChild(el);
+    setTimeout(() => el.remove(), 2300);
+  }
+  function haptic(ms = 10) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+  /* THEME */
+  const themeBtn = document.getElementById('themeBtn');
+  const themeIco = document.getElementById('themeIco');
+  function setTheme(t, notify = false) {
+    root.setAttribute('data-theme', t);
+    localStorage.setItem('alvskyy_theme_v8', t);
+    themeIco.innerHTML = t === 'dark'
+      ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    if (notify) toast('Tema: ' + (t === 'dark' ? 'Gelap' : 'Terang'));
+  }
+  setTheme(localStorage.getItem('alvskyy_theme_v8') || 'light');
+  themeBtn.addEventListener('click', () => { haptic(); setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); });
+  document.getElementById('logoBtn').addEventListener('click', () => { haptic(); setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); });
+
+  /* DRAWER */
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('backdrop');
+  document.getElementById('menuBtn').addEventListener('click', () => { haptic(); drawer.classList.add('open'); backdrop.classList.add('open'); });
+  function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+  document.getElementById('closeMenu').addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
+
+  /* SINGLE RAF LOOP */
+  let lenis = null;
+  if (window.Lenis) {
+    lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+  }
+  const progressBar = document.getElementById('scroll-progress');
+  let lastT = performance.now(), frames = 0, fpsVal = 60;
+
+  function mainLoop(now) {
+    if (lenis) lenis.raf(now);
+    drawCanvas();
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0;
+    progressBar.style.width = pct + '%';
+
+    frames++;
+    if (now - lastT >= 700) {
+      fpsVal = Math.round((frames * 1000) / (now - lastT));
+      document.getElementById('telFps').textContent = fpsVal;
+      frames = 0; lastT = now;
+    }
+    requestAnimationFrame(mainLoop);
+  }
+  requestAnimationFrame(mainLoop);
+
+  /* GSAP */
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.to('#heroTitle .word', { y: 0, duration: 0.65, stagger: 0.06, ease: 'power3.out' });
+    gsap.utils.toArray('.reveal').forEach(el => {
+      gsap.to(el, {
+        opacity: 1, y: 0, duration: 0.55, ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' }
+      });
+    });
+  } else {
+    document.querySelectorAll('#heroTitle .word').forEach(w => w.style.transform = 'translateY(0)');
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  }
+
+  /* MOTION */
+  if (window.Motion) {
+    const { animate, inView } = window.Motion;
+    document.querySelectorAll('.card, .wide-row, .step').forEach(el => {
+      inView(el, () => animate(el, { opacity: [0, 1], y: [8, 0] }, { duration: 0.3, easing: 'ease-out' }));
+    });
+  }
+
+  /* ROUGH NOTATION */
+  if (window.RoughNotation) {
+    const h1 = document.getElementById('heroTitle');
+    const ann = RoughNotation.annotate(h1, {
+      type: 'underline',
+      color: root.getAttribute('data-theme') === 'dark' ? '#38bdf8' : '#0284c7',
+      strokeWidth: 2, padding: 3
+    });
+    setTimeout(() => ann.show(), 350);
+  }
+
+  /* LOTTIE */
+  if (window.lottie && document.getElementById('lottie-badge')) {
+    lottie.loadAnimation({
+      container: document.getElementById('lottie-badge'),
+      renderer: 'svg', loop: true, autoplay: true,
+      animationData: {
+        v: "5.7.4", fr: 60, ip: 0, op: 60, w: 100, h: 100, nm: "pulse", ddd: 0, assets: [],
+        layers: [{
+          ddd: 0, ind: 1, ty: 4, nm: "ring", sr: 1,
+          ks: {
+            o: { a: 1, k: [{ t: 0, s: [85] }, { t: 30, s: [25] }, { t: 60, s: [85] }] },
+            r: { a: 0, k: 0 }, p: { a: 0, k: [50, 50, 0] }, a: { a: 0, k: [0, 0, 0] },
+            s: { a: 1, k: [{ t: 0, s: [60, 60, 100] }, { t: 30, s: [100, 100, 100] }, { t: 60, s: [60, 60, 100] }] }
+          },
+          ao: 0,
+          shapes: [
+            { ty: "el", p: { a: 0, k: [0, 0] }, s: { a: 0, k: [42, 42] } },
+            { ty: "st", c: { a: 0, k: [0.22, 0.74, 0.97, 1] }, o: { a: 0, k: 100 }, w: { a: 0, k: 6 } }
+          ],
+          ip: 0, op: 60, st: 0, bm: 0
+        }]
+      }
+    });
+  }
+
+  /* CLOCK & TELEMETRY */
+  const moonSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const sunSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>';
+
+  function tickClock() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    document.getElementById('clockTxt').textContent = `${hh}:${mm}:${ss}`;
+    document.getElementById('clusterTime').textContent = `Diperbarui · ${hh}.${mm}.${ss}`;
+    const h = d.getHours();
+    let g = 'Selamat malam';
+    let isNight = true;
+    if (h >= 4 && h < 11) { g = 'Selamat pagi'; isNight = false; }
+    else if (h >= 11 && h < 15) { g = 'Selamat siang'; isNight = false; }
+    else if (h >= 15 && h < 18) { g = 'Selamat sore'; isNight = false; }
+    document.getElementById('greetTxt').textContent = g;
+    const gIco = document.getElementById('greetIco');
+    if (gIco) gIco.innerHTML = isNight ? moonSvg : sunSvg;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* BATERAI */
+  if (navigator.getBattery) {
+    navigator.getBattery().then(b => {
+      const batChargeIco = document.getElementById('batChargeIco');
+      const upd = () => {
+        const pct = Math.round(b.level * 100) + '%';
+        document.getElementById('batTxt').textContent = pct;
+        document.getElementById('telBat').textContent = pct;
+        if (batChargeIco) {
+          batChargeIco.style.display = b.charging ? 'inline-flex' : 'none';
+        }
+      };
+      upd();
+      b.addEventListener('levelchange', upd);
+      b.addEventListener('chargingchange', upd);
+    }).catch(() => {});
+  }
+
+  const onlineState = document.getElementById('onlineState');
+  function updOnline() {
+    const on = navigator.onLine;
+    onlineState.textContent = on ? 'LIVE' : 'OFFLINE';
+    document.getElementById('telNet').textContent = on ? 'ON' : 'OFF';
+  }
+  updOnline();
+  window.addEventListener('online', updOnline);
+  window.addEventListener('offline', updOnline);
+
+  function updMemory() {
+    let pct = 0;
+    if (performance.memory && performance.memory.jsHeapSizeLimit) {
+      pct = Math.min(99, Math.round((performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit) * 100));
+    }
+    document.getElementById('telMem').textContent = pct + '%';
+    document.getElementById('miniMem').textContent = pct + '%';
+  }
+  updMemory();
+  setInterval(updMemory, 4000);
+
+  /* STATE NYATA */
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('alvskyy_orders_v8') || '{}');
+      return { website: raw.website || 0, roblox: raw.roblox || 0, produk: raw.produk || 0, log: raw.log || [] };
+    } catch {
+      return { website: 0, roblox: 0, produk: 0, log: [] };
+    }
+  }
+  function saveState(st) {
+    localStorage.setItem('alvskyy_orders_v8', JSON.stringify(st));
+    renderAll();
+  }
+
+  let currentChartType = 'jasa';
+  function renderChart() {
+    const st = loadState();
+    const total = st.website + st.roblox + st.produk;
+    let val = total;
+    if (currentChartType === 'jasa') val = st.website + st.roblox;
+    else if (currentChartType === 'produk') val = st.produk;
+
+    const line = document.getElementById('chartLine');
+    const area = document.getElementById('chartArea');
+    const dot = document.getElementById('chartDot');
+    const tip = document.getElementById('chartTip');
+    if (tip) tip.textContent = `${val} ${currentChartType === 'produk' ? 'produk' : 'jasa'}`;
+
+    const circumference = 301.6;
+    const ringPct = Math.min(1, total / 10);
+    document.getElementById('ringFg').style.strokeDashoffset = circumference * (1 - ringPct);
+
+    const clusterCirc = 150.8;
+    const used = Math.min(4, total);
+    document.getElementById('clusterRing').style.strokeDashoffset = clusterCirc * (1 - used / 4);
+    document.getElementById('clusterLoadText').textContent = `${used} / 4 slot terpakai`;
+    document.getElementById('clusterLeftText').textContent = `${4 - used} slot tersedia untuk antrean baru`;
+    document.getElementById('srvUsed').textContent = `${used} / 4`;
+    document.getElementById('srvLeft').textContent = `${4 - used} slot`;
+
+    if (val === 0) {
+      line.setAttribute('d', 'M0,90 L320,90');
+      area.setAttribute('d', 'M0,90 L320,90 L320,96 L0,96 Z');
+      dot.setAttribute('cx', '320');
+      dot.setAttribute('cy', '90');
+      return;
+    }
+    const y1 = Math.max(64, 88 - Math.min(60, val * 14));
+    line.setAttribute('d', `M0,88 C90,88 140,${y1} 210,${y1} S290,${y1} 320,${y1}`);
+    area.setAttribute('d', `M0,88 C90,88 140,${y1} 210,${y1} S290,${y1} 320,${y1} L320,96 L0,96 Z`);
+    dot.setAttribute('cx', '320');
+    dot.setAttribute('cy', y1);
+  }
+
+  function renderAll() {
+    const st = loadState();
+    const total = st.website + st.roblox + st.produk;
+
+    document.getElementById('sTotal').textContent = total;
+    document.getElementById('sWeb').textContent = st.website;
+    document.getElementById('sRob').textContent = st.roblox;
+    document.getElementById('sProd').textContent = st.produk;
+    document.getElementById('sActive').textContent = total;
+    document.getElementById('mHistory').textContent = total;
+    document.getElementById('leaderCount').textContent = `${total} pesanan teratas`;
+    document.getElementById('miniOrd').textContent = total;
+
+    document.getElementById('todayVal').textContent = total;
+    document.getElementById('todayDelta').textContent = `${total}% dari kemarin`;
+    document.getElementById('chartTotal').textContent = total;
+
+    const maxCat = Math.max(1, st.website, st.roblox, st.produk);
+    document.getElementById('rWeb').textContent = `${st.website}x`;
+    document.getElementById('rRob').textContent = `${st.roblox}x`;
+    document.getElementById('rProd').textContent = `${st.produk}x`;
+    document.getElementById('bWeb').style.width = `${Math.round((st.website / maxCat) * 100)}%`;
+    document.getElementById('bRob').style.width = `${Math.round((st.roblox / maxCat) * 100)}%`;
+    document.getElementById('bProd').style.width = `${Math.round((st.produk / maxCat) * 100)}%`;
+
+    renderChart();
+  }
+
+  function addOrder(type, silent = false) {
+    const st = loadState();
+    const key = type === 'website' ? 'website' : type === 'roblox' ? 'roblox' : 'produk';
+    st[key] = (st[key] || 0) + 1;
+    st.log.unshift({ type: key, at: new Date().toISOString() });
+    if (st.log.length > 20) st.log = st.log.slice(0, 20);
+    saveState(st);
+    haptic(15);
+    if (!silent) {
+      toast(`Pesanan ${key} dicatat`);
+      const label = key === 'website' ? 'Jasa Bikin Website' : key === 'roblox' ? 'Jasa Map Roblox' : 'Produk Digital';
+      const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Halo Alvskyy OG, saya ingin pesan: ${label}`)}`;
+      window.open(waUrl, '_blank', 'noopener');
+    }
+  }
+
+  document.getElementById('addOrder').addEventListener('click', () => {
+    addOrder(document.getElementById('pickOrder').value);
+  });
+
+  document.querySelectorAll('.rank-item[data-quick]').forEach(el => {
+    el.addEventListener('click', () => addOrder(el.dataset.quick));
+  });
+
+  document.querySelectorAll('#chartTypeTabs .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#chartTypeTabs .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentChartType = btn.dataset.type;
+      renderChart();
+    });
+  });
+
+  /* CONSOLE */
+  const termOut = document.getElementById('termOut');
+  function termLog(cmd, msg, cls = 'ok') {
+    const row = document.createElement('div');
+    row.innerHTML = `<span class="cmd">${cmd}&gt;</span> <span class="${cls}">${msg}</span>`;
+    termOut.appendChild(row);
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+  function runCmd(raw) {
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    termLog('user', raw, 'cmd');
+    if (cmd === 'help') {
+      termLog('system', 'Perintah: order web | order roblox | order produk | status | theme dark | theme light | reset', 'warn');
+    } else if (cmd === 'order web' || cmd === 'order website') {
+      addOrder('website', true);
+      termLog('system', 'Pesanan Jasa Website dicatat.', 'ok');
+    } else if (cmd === 'order roblox') {
+      addOrder('roblox', true);
+      termLog('system', 'Pesanan Jasa Map Roblox dicatat.', 'ok');
+    } else if (cmd === 'order produk') {
+      addOrder('produk', true);
+      termLog('system', 'Pesanan Produk Digital dicatat.', 'ok');
+    } else if (cmd === 'status') {
+      const st = loadState();
+      const total = st.website + st.roblox + st.produk;
+      termLog('system', `Total pesanan: ${total} (Web:${st.website}, Roblox:${st.roblox}, Produk:${st.produk})`, 'ok');
+    } else if (cmd === 'theme dark') {
+      setTheme('dark', true);
+      termLog('system', 'Tema diubah ke gelap.', 'ok');
+    } else if (cmd === 'theme light') {
+      setTheme('light', true);
+      termLog('system', 'Tema diubah ke terang.', 'ok');
+    } else if (cmd === 'reset') {
+      localStorage.removeItem('alvskyy_orders_v8');
+      renderAll();
+      termLog('system', 'Data pesanan direset ke 0.', 'warn');
+    } else {
+      termLog('system', 'Perintah tidak dikenal. Ketik help.', 'warn');
+    }
+  }
+  const termForm = document.getElementById('termForm');
+  if (termForm) {
+    termForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('termInput');
+      if (input && input.value.trim()) {
+        runCmd(input.value);
+        input.value = '';
+      }
+    });
+  }
+  document.querySelectorAll('.term-chip').forEach(chip => {
+    chip.addEventListener('click', () => runCmd(chip.dataset.cmd));
+  });
+
+  /* FAQ */
+  document.querySelectorAll('.faq-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.faq-card');
+      if (card) card.classList.toggle('open');
+    });
+  });
+
+  /* SEARCH SERVER */
+  const searchSrv = document.getElementById('searchSrv');
+  if (searchSrv) {
+    searchSrv.addEventListener('input', () => {
+      const q = searchSrv.value.toLowerCase().trim();
+      document.querySelectorAll('.srv-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = (!q || text.includes(q)) ? '' : 'none';
+      });
+    });
+  }
+
+  /* MODAL & QRIS */
+  const pkgModal = document.getElementById('pkgModal');
+  const mService = document.getElementById('mService');
+  const mTier = document.getElementById('mTier');
+  const mCoupon = document.getElementById('mCoupon');
+  const mSummary = document.getElementById('mSummary');
+  const qrisSvg = document.getElementById('qrisSvg');
+
+  function openModal() {
+    pkgModal.classList.add('open');
+    updateModalSummary();
+  }
+  function closeModal() {
+    pkgModal.classList.remove('open');
+  }
+  const openPkgModal = document.getElementById('openPkgModal');
+  if (openPkgModal) openPkgModal.addEventListener('click', openModal);
+  const openModalBtn1 = document.getElementById('openModalBtn1');
+  if (openModalBtn1) openModalBtn1.addEventListener('click', openModal);
+  const openModalBtn2 = document.getElementById('openModalBtn2');
+  if (openModalBtn2) openModalBtn2.addEventListener('click', () => {
+    if (mTier) mTier.value = 'prioritas';
+    openModal();
+  });
+  const closeModalBtn = document.getElementById('closeModal');
+  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+  if (pkgModal) pkgModal.addEventListener('click', (e) => {
+    if (e.target === pkgModal) closeModal();
+  });
 
   function generateQRIS() {
     const grid = 21;
