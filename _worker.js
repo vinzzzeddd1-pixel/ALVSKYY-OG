@@ -156,6 +156,7 @@ export default{async fetch(req,env){
       if(req.method!=='POST')return json({error:'Metode salah'},405);
       const s=await load(env);
       if(p==='/api/upload'){
+        if(!env.MEDIA)return json({error:'Binding MEDIA belum ada. Tambahkan KV namespace bernama MEDIA lalu deploy ulang.'},500);
         const type=u.searchParams.get('type'),ct=req.headers.get('content-type')||'';
         if(!['video','audio'].includes(type)||!(type==='video'?/^video\/(mp4|webm)$/:/^audio\/(mpeg|mp4|x-m4a|ogg|wav)$/).test(ct))return json({error:'Jenis file tidak didukung'},400);
         const data=await req.arrayBuffer();
