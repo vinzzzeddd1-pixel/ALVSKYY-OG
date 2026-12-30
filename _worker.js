@@ -148,7 +148,8 @@ export default{async fetch(req,env){
     if(p==='/api/stats')return await stats(env);
     if(p==='/api/ping'&&req.method==='POST')return await ping(req,env);
     if(p==='/api/bot/report'&&req.method==='POST')return await report(req,env);
-    if(p==='/api/state')return json(await load(env));
+    if(p==='/api/state'){const{codes,...pub}=await load(env);return json(pub)}
+    if(p==='/api/coupon'){const c=txt(u.searchParams.get('code'),20).toUpperCase(),f=((await load(env)).codes||[]).find(x=>x.code===c);return json({percent:f?f.percent:0})}
     if(/^\/api\/(me|register|signin|signout)$/.test(p))return await auth(req,env,p);
     const o=/^\/api\/oauth\/(google|github)(\/callback)?$/.exec(p);
     if(o)return await oauth(req,env,u,o[1],!!o[2]).catch(()=>go('/login.html?err='+encodeURIComponent('Login '+o[1]+' gagal, periksa binding DB')));
@@ -178,6 +179,11 @@ export default{async fetch(req,env){
         case'delFeature':s.features=s.features.filter(f=>f.id!==b.id);break;
         case'rename':for(const m of s.media[b.type]||[])if(m.id===b.id)m.name=txt(b.name,60)||m.name;break;
         case'delMedia':{const l=s.media[b.type]||[],m=l.find(x=>x.id===b.id);if(m){s.media[b.type]=l.filter(x=>x!==m);if(m.src.startsWith('/media/'))await env.MEDIA.delete(m.id)}break}
+        case'ownerName':s.ownerName=txt(b.name,40);break;
+        case'price':s.price=num(b.price,1e9);break;
+        case'addCode':{const code=txt(b.code,20).toUpperCase(),percent=num(b.percent,100);if(!/^[A-Z0-9_-]{3,20}$/.test(code)||!percent)return json({error:'Kode 3-20 huruf/angka dan diskon 1-100'},400);
+          s.codes=[...(s.codes||[]).filter(x=>x.code!==code),{code,percent}];break}
+        case'delCode':s.codes=(s.codes||[]).filter(x=>x.code!==b.code);break;
         default:return json({error:'Perintah tidak dikenal'},400);
       }
       return save(env,s);

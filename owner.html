@@ -22,6 +22,8 @@ button{transition:transform .15s}button:active{transform:scale(.97)}a{color:var(
 <fieldset><legend>Cara pakai</legend><p>1. Isi kolom lalu tekan tombolnya. 2. Tunggu tulisan <b>Tersimpan</b> di atas. 3. Upload: pilih jenis, isi judul, pilih file (maks. 20 MB).</p></fieldset>
 <fieldset><legend>Nama brand</legend><input id="brand" maxlength="40"><button id="sb">Simpan nama</button></fieldset>
 <fieldset><legend>Buka / tutup website</legend><p>Status: <b id="stat"></b></p><input id="title" placeholder="Judul penutupan"><textarea id="reason" placeholder="Alasan ditutup"></textarea><button id="close">Tutup website</button><button id="open">Buka website</button></fieldset>
+<fieldset><legend>Nama owner</legend><input id="on2" maxlength="40" placeholder="Nama yang tampil (nama web tetap)"><button id="onb">Simpan</button></fieldset>
+<fieldset><legend>Harga VIP dan diskon</legend><input id="pr" type="number" min="0" placeholder="Harga VIP (Rp)"><button id="prb">Simpan harga</button><input id="cd" maxlength="20" placeholder="Kode diskon"><input id="pc" type="number" min="1" max="100" placeholder="Diskon %"><button id="cdb">Buat kode</button><div id="cl"></div></fieldset>
 <fieldset><legend>Pesan global</legend><textarea id="text" maxlength="500" placeholder="Tulis pesan untuk semua pengunjung"></textarea><button id="send">Kirim</button><button id="clear">Hapus pesan</button></fieldset>
 <fieldset><legend>Fitur baru</legend><input id="fn" placeholder="Nama fitur"><textarea id="fd" placeholder="Deskripsi"></textarea><input id="fu" placeholder="Tautan https:// (opsional)"><button id="af">Tambah fitur</button><div id="fl"></div></fieldset>
 <fieldset><legend>Video dan audio live</legend><select id="type"><option value="video">Video (MP4 / WebM)</option><option value="audio">Audio (MP3 / M4A)</option></select><input id="mn" placeholder="Judul"><input id="file" type="file" accept="video/mp4,video/webm,audio/*"><button id="up">Unggah (maks. 20 MB)</button><h4>Video</h4><div id="video"></div><h4>Audio</h4><div id="audio"></div></fieldset>
@@ -49,6 +51,8 @@ $('af').onclick=async()=>{if(await act({action:'addFeature',name:$('fn').value,d
 $('up').onclick=async()=>{const f=$('file').files[0];if(!f)return say('Pilih file dulu');
 if(f.size>20*1048576)return say('File lebih dari 20 MB');if(!f.type.startsWith($('type').value))return say('Jenis file tidak cocok dengan pilihan');
 $('up').disabled=true;await act(f,'/api/upload?type='+$('type').value+'&name='+encodeURIComponent($('mn').value||f.name),f.type);$('up').disabled=false};
+const base=show;show=s=>{base(s);$('on2').value=s.ownerName||'';$('pr').value=s.price||'';$('cl').innerHTML='';(s.codes||[]).forEach(c=>row($('cl'),c.code+' — '+c.percent+'%',[['Hapus',()=>act({action:'delCode',code:c.code})]]))};
+$('onb').onclick=()=>act({action:'ownerName',name:$('on2').value});$('prb').onclick=()=>act({action:'price',price:$('pr').value});$('cdb').onclick=()=>act({action:'addCode',code:$('cd').value,percent:$('pc').value});
 call('/api/admin',{action:'login'}).then(show).catch(()=>{});
 
 async function st(){try{const d=await(await fetch('/api/stats')).json();$('s1').textContent=d.online;$('s2').textContent=d.views;$('s3').textContent=d.accounts}catch(e){}}
