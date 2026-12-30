@@ -142,6 +142,7 @@ async function stats(env){
 
 export default{async fetch(req,env){
   const u=new URL(req.url),p=u.pathname;
+  if(u.hostname.endsWith('.alvskyy-og.pages.dev'))return Response.redirect('https://alvskyy-og.pages.dev'+u.pathname+u.search,302);
   try{
     if(p.startsWith('/media/'))return await media(req,env,p.slice(7));
     if(p==='/api/stats')return await stats(env);
